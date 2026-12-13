@@ -7,20 +7,14 @@ const setCustom=ms=>{
 };
 const actions={
   scores:openScores,board:showBoard,results,removeScore,
-  home,options,library,help,codes:()=>{if(challenge) codeText=encode(setup,challenge.seed);codes()},
+  home,options,library,help,codes:()=>{if(challenge) codeText=challengeCode(setup,challenge.seed);codes()},
   spot:i=>{spot=(spot+i+catalog.length)%catalog.length;$('#poster').innerHTML=poster();$('.circle'+(i<0?'.prev':':last-child')).focus({preventScroll:true})},
-  style:i=>update({style:styles[i]}),
   mode:i=>{if(modeName(setup.mode)!==modes[i]) update({mode:[0,1,2,5][i]})},
   lives:i=>update({mode:i+2}),attack:i=>update({mode:i+5}),
-  preset:i=>{
-    const p=presets[i], m=setup.mode;
-    const conflict=m===1 && (p.view || p.ms || p.tries!==1) || m>=2 && m<=4 && p.tries!==1;
-    update({...p,mode:conflict?0:m},true);
-  },
+  preset:i=>update(presets[i],true),
   group:bit=>update({groups:(setup.groups&bit)===bit?setup.groups&~bit:setup.groups|bit}),
-  view:i=>update({view:i}),tries:i=>update({tries:i+1}),
-  ms:ms=>update({ms},true),custom:()=>{setCustom(customMs);$('#seconds').focus();$('#seconds').select()},
-  adjust:i=>setCustom(setup.ms+i), flash:()=>{flashMenu();measureRate()},flashTime:ms=>update({ms},true),
+  view:i=>update({view:i}),
+  adjust:i=>setCustom(setup.ms+i),
   step:i=>update({count:clamp(forecast().count+i,1,forecast().n)}),
   count:k=>update({count:k||null}),
   hud:i=>{
@@ -32,13 +26,13 @@ const actions={
   remove:i=>{profile.favorites.splice(i,1);saveProfile(profile);options()},
   generate:()=>{
     if(!setup.groups) {$('#feedback').textContent='Choose a category first.';return}
-    codeText=encode(setup,randomSeed());
+    codeText=challengeCode(setup,randomSeed());
     $('#useCode input').value=codeText;
     $('#feedback').textContent='Select Use code below to play the same draw.';
     copy(codeText);
   },
   clear:()=>{challenge=null;codeText='';home()},
-  filter:i=>{filter=i;library()},inspect,closeInspect,checksum:id=>copy(catalog[id].sha256),
+  filter:i=>{filter=i===ALL||filter===ALL?i:(filter^i)||ALL;library()},inspect,closeInspect,checksum:id=>copy(catalog[id].sha256),
   start:()=>start(),pause,resume:queueQuestion,confirm:confirmEnd,keep,answer,
   copyCode:()=>copy(round.code),
   practice:i=>start(practiceGroups()[i]),
@@ -91,6 +85,11 @@ main.addEventListener('input',e=>{
 let editPending=false;
 main.addEventListener('change',e=>{
   const el=e.target;
+  if(el.id==='exposure') {
+    if(el.value==='custom') {setCustom(customMs);$('#seconds').focus();$('#seconds').select()}
+    else {update({ms:Number(el.value)},true);$('#exposure').focus({preventScroll:true})}
+    return;
+  }
   if(el.id==='scoreOrder') renderScores();
   if(!['count','seconds'].includes(el.id)) return;
   const value=el.valueAsNumber;

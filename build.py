@@ -27,9 +27,9 @@ previews = json.loads(read(src / 'previews.json'))
 inventory = [{k: v for k, v in f.items() if k not in ('credit', 'attribution')} for f in items]
 digest = hashlib.sha256(json.dumps(inventory, sort_keys=True, ensure_ascii=False,
                                    separators=(',', ':')).encode()).hexdigest()
-if digest != 'c454b249d4c9b86dbb6534b6c6f9d8b97d57a0dd8ac1ce74cec9cd1ddb30723a':
+if digest != 'd413febdeb8236680080a06dc11f4f86e148c2b64b9c075e0702771c0f7fd6bd':
     raise ValueError('Inventory changed. Refresh grids, previews, edition and draw fixtures.')
-if hashlib.sha256((src / 'previews.json').read_bytes()).hexdigest() != 'f061466624206a41e63c5bfe834b4593ea61d1b48fed315f9172e8d6e03e208f':
+if hashlib.sha256((src / 'previews.json').read_bytes()).hexdigest() != '54dc53c9a7cfefcc6e35ed2ad6ab08d36fb3980ff2a4276b0b640b1b6d9594d5':
     raise ValueError('Unexpected preview or colour grid data')
 with zipfile.ZipFile(root / 'assets/flagpedia.zip') as archive:
     for f in items:
@@ -52,7 +52,7 @@ html = f"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f9fafc">
+<meta name="theme-color" content="#fafaf9">
 <title>Flagline</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,{icon}">
 <style>{read(src / 'style.css')}</style>
@@ -64,7 +64,7 @@ html = f"""<!doctype html>
 <script>
 (() => {{
 'use strict';
-const edition='25461E31', notices={json_js(notices)}, catalog={json_js(items)};
+const edition='{digest[:8].upper()}', notices={json_js(notices)}, catalog={json_js(items)};
 {code}
 }})();
 </script>

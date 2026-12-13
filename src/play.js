@@ -4,18 +4,15 @@ async function start(practice=null) {
   if(!setup.groups) return;
   const token=++loadId;
   const s={...setup}, c=effective(s);
-  if(practice) {
-    c.style='Casual';
-    if(c.mode!==1) c.mode=0;
-  } else if(c.style==='Adaptive') practice=study(c,profile.history,new Rng(randomSeed()));
+  if(practice && c.mode!==1) c.mode=0;
   const seed=(!practice && challenge)?challenge.seed:randomSeed();
-  const code=c.style==='Competitive'?encode(s,seed):null;
+  const code=practice?null:challengeCode(s,seed);
   screen('loading','<section class="center"><h1>Preparing flags…</h1></section>',btn('home','Cancel'),'game');
   await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
   if(token!==loadId) return;
   const questions=draw(c,seed,practice);
   if(!questions.length) {home();warn('No suitable questions. Choose another category.');return}
-  const ids=[...new Set(questions.flatMap(q=>c.mode===1?q.choices:[q.id]))];
+  const ids=timeAttack(c)?members(c.groups):[...new Set(questions.flatMap(q=>c.mode===1?q.choices:[q.id]))];
   const images=new Map();
   async function prepare() {
     while(ids.length && token===loadId) {
@@ -31,12 +28,12 @@ async function start(practice=null) {
     return;
   }
   if(token!==loadId) return;
-  round=new Round(c,questions,!!practice,code,hz);
+  round=new Round(c,questions,!!practice,code,hz,seed);
   round.images=images;
   review=null;
   screen('countdown',`<section class="center"><h1>Get ready</h1><div id="counter">3</div>
-    <h2>${questions.length} ${questions.length===1?'flag':'flags'} &nbsp;/&nbsp; ${groupLabel(c.groups)} &nbsp;/&nbsp; ${modeLabel(c.mode)} &nbsp;/&nbsp; ${exposure(c.ms)}</h2>
-    <p>Tap an answer or use keys 1–6</p>${round.frames?`<b>≈ ${hz} Hz · ${round.frames} ${round.frames===1?'frame':'frames'} · Unranked</b>`:''}</section>`,btn('home','Cancel'),'game');
+    <h2>${timeAttack(c)?'':questions.length+(questions.length===1?' flag':' flags')+' &nbsp;/&nbsp; '}${groupLabel(c.groups)} &nbsp;/&nbsp; ${modeLabel(c.mode)} &nbsp;/&nbsp; ${exposure(c.ms)}</h2>
+    <p>Tap an answer or use keys 1–6</p>${round.frames?`<b>≈ ${hz} Hz · ${round.frames} ${round.frames===1?'frame':'frames'} · ≈ ${msLabel(round.frames*1000/hz)}</b>`:''}</section>`,btn('home','Cancel'),'game');
   until=performance.now()+3000;
   frame=requestAnimationFrame(tick);
 }
@@ -47,7 +44,7 @@ function paintFlag(canvas,id,u=full) {
   canvas.height=Math.round(h*u.h*scale);
   const context=canvas.getContext('2d');
   context.drawImage(image,w*u.x,h*u.y,w*u.w,h*u.h,0,0,canvas.width,canvas.height);
-  if(catalog[id].code!=='np') {
+  if(!['np','us-oh'].includes(catalog[id].code)) {
     context.strokeStyle='rgba(0,0,0,.10)';
     context.lineWidth=2;
     context.strokeRect(0,0,canvas.width,canvas.height);
@@ -56,16 +53,12 @@ function paintFlag(canvas,id,u=full) {
 const endButton=()=>btn('confirm','End quiz');
 function renderQuestion() {
   const r=round,q=r.current,c=r.c, reverse=c.mode===1, minimal=profile.display[3];
-  const left=c.tries-q.picks.length;
-  const view=reverse?'Reverse':views[c.view]+(c.view?` · ${left} ${left===1?'attempt':'attempts'} left`:'');
+  const view=reverse?'Reverse':views[c.view];
   const prompt=reverse?`<h1>${catalog[q.id].name}</h1>`:`<canvas aria-label="Flag to identify"></canvas><div id="hidden" hidden><h1>Flag hidden</h1>Choose your answer from memory.</div>`;
-  const answers=q.choices.map((id,i)=>{
-    const off=q.picks.includes(id);
-    return btn('answer:'+i,`<span class="key">${off?'×':i+1}</span>${reverse?'<canvas></canvas>':`<span class="name">${catalog[id].name}</span>`}`,'answer',null,off);
-  }).join('');
+  const answers=q.choices.map((id,i)=>btn('answer:'+i,`<span class="key">${i+1}</span>${reverse?'<canvas></canvas>':`<span class="name">${catalog[id].name}</span>`}`,'answer')).join('');
   screen('playing',`<section class="play ${reverse?'reverse':''}">
-    ${minimal?'':`<div class="spread status"><strong>Flag ${r.index+1} of ${r.planned}</strong><b>${r.points} pts</b><span class="${q.picks.length?'bad':''}">${view}</span></div>`}
-    <div class="progress"><div style="width:${100*(r.index+1)/r.planned}%"></div></div>
+    ${minimal?'':`<div class="spread status"><strong>Flag ${r.index+1}${timeAttack(c)?'':' of '+r.planned}</strong><b>${r.points} pts</b><span>${view}</span></div>`}
+    <div class="progress"><div style="width:${100*(timeAttack(c)?r.total/r.cap:(r.index+1)/r.planned)}%"></div></div>
     <div class="prompt">${prompt}</div><div class="answers">${answers}</div>
     ${minimal?'':'<small class="keys">Click or press 1–6 &nbsp; · &nbsp; Arrow keys and Enter to select &nbsp; · &nbsp; P to pause</small>'}
     </section>`,`<span id="hud"></span>${btn('pause','Pause')}${endButton()}`,'game');
@@ -86,7 +79,10 @@ function fitNames() {
 function clocks(now) {
   const r=round, total=r.total+r.elapsed(now), [clock,correct,streak,minimal]=profile.display;
   const labels=[];
-  if(isFinite(r.cap)) labels.push(((r.cap-total)/1000).toFixed(1)+' s left');
+  if(timeAttack(r.c)) {
+    labels.push((Math.max(0,r.cap-total)/1000).toFixed(1)+' s left');
+    $('.progress div').style.width=Math.min(100,100*total/r.cap)+'%';
+  }
   if(isFinite(r.lives)) labels.push('Lives '+r.lives);
   if(!minimal) {
     if(clock) labels.push((total/1000).toFixed(2)+' s');
@@ -149,10 +145,6 @@ function answer(slot) {
   const result=round.answer(slot,performance.now());
   if(result==='done') finish();
   else if(result==='next') queueQuestion();
-  else if(result==='retry') {
-    renderQuestion();
-    clocks(performance.now());
-  }
 }
 function pause() {
   if(!round || !['playing','pending','confirm','countdown'].includes(page)) return;
@@ -162,7 +154,7 @@ function pause() {
   round.pause(now);
   screen('paused',`<section class="center"><div class="pauseIcon"><i></i><i></i></div><h1>Quiz paused</h1>
   <p>Your time and the remaining flag display are frozen.</p>${btn('resume','Resume','primary')}
-  ${round.c.style==='Competitive'?'<strong class="bad">Paused competition · This round is now unranked.</strong>':''}</section>`,endButton(),'game');
+  ${!round.practice?'<strong class="bad">Paused competition · This round is now unranked.</strong>':''}</section>`,endButton(),'game');
 }
 function confirmEnd() {
   confirmPaused=page==='paused';

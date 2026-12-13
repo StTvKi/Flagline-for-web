@@ -1,6 +1,6 @@
 :root {
-  --ink:#152037; --soft:#59657c; --paper:#f9fafc; --line:#d6dce7;
-  --blue:#284de4; --tint:#eaf0ff; --red:#bb352f;
+  --ink:#23313d; --soft:#556370; --paper:#fafaf9; --line:#d8dcdf; --neutral:#929292;
+  --blue:#355c79; --tint:#eaf0f3; --red:#a83830;
   background:var(--paper); color:var(--ink);
   font:500 clamp(12px,min(1.5534vw,2.2535dvh),24px)/1.32 "Avenir Next",system-ui,sans-serif;
   -webkit-text-size-adjust:100%; font-variant-numeric:tabular-nums;
@@ -9,20 +9,20 @@
 [hidden] {display:none!important}
 body,h1,h2,h3,p,ol {margin:0}
 body {min-height:100vh;min-height:100dvh;display:grid;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-button,input,select {font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:.6rem;min-width:0;min-height:2.4rem}
+button,input,select {font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:.5rem;min-width:0;min-height:2.4rem}
 button,summary {touch-action:manipulation;cursor:pointer;font-weight:600;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 button {display:inline-flex;align-items:center;justify-content:center;gap:.52rem;padding:.3rem .75rem;line-height:1.2;flex-shrink:0}
 input {padding:.55rem .8rem}
 button:disabled {cursor:default;color:var(--soft);background:#e5e9f1}
 button.plain {background:none;border-color:transparent;padding-inline:.3rem}
 button[aria-pressed=true]:not(.plain) {background:var(--tint);color:var(--blue);border-color:var(--blue)}
-button.primary,.solid button[aria-pressed=true]:not(:disabled) {color:white;background:var(--blue);border-color:var(--blue);font-weight:700}
+button.primary,.modes button[aria-pressed=true],.right>.solid button[aria-pressed=true] {color:white;background:var(--blue);border-color:var(--blue);font-weight:700}
 button.primary {min-height:3rem;font-size:1.08rem;border-radius:.75rem}
 button.primary:disabled {background:var(--line);border-color:var(--line);color:var(--soft)}
 @media(hover:hover) {
   button:enabled:hover {background:var(--tint);border-color:var(--blue)}
   button.plain:hover {background:transparent;color:var(--blue);border-color:transparent}
-  button.primary:hover {background:#1a38be}
+  button.primary:hover {background:#294a61}
   .answer:enabled:hover .key {color:white;background:var(--blue)}
 }
 button:enabled:active {filter:brightness(.95)}
@@ -54,16 +54,17 @@ nav button {min-height:2.6rem;padding-inline:1.45rem}
 .wrap {flex-wrap:wrap}
 .setup {display:grid;grid-template-columns:26.875rem 27.875rem;gap:3.62rem}
 .left {margin-top:1.75rem}
-#poster {position:relative;overflow:hidden;background:#d7e5ff;border-radius:1.5rem;aspect-ratio:430/289}
-#poster>svg {width:100%;height:100%}
-.explore {display:flex;align-items:center;position:absolute;inset:auto 2.1rem .68rem 1.4rem;gap:.6rem}
+#poster {overflow:hidden;background:white;border:1px solid var(--line);border-radius:1rem}
+.sample {background:var(--neutral);padding:1.65rem;height:17.5rem}
+.sample img {width:100%;height:100%;object-fit:contain}
+.explore {display:flex;align-items:center;gap:.55rem;padding:.75rem 1rem;min-height:4.55rem}
 .explore>div {flex:1;min-width:0}
 .explore small {display:block;font-size:.75rem;color:var(--blue);font-weight:700;letter-spacing:.035em}
-.explore strong {display:block;font-size:1.37rem;margin-top:.29rem;line-height:1.1}
+.explore strong {display:block;font-size:1.18rem;margin-top:.2rem;line-height:1.1}
 .explore strong.long {font-size:1rem}
-.circle {width:2.65rem;height:2.65rem;padding:0;background:#ffffffbf;border:none;border-radius:50%}
+.circle {width:2.65rem;height:2.65rem;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:50%}
 .prev svg {transform:rotate(180deg)}
-.left h3 {margin:.82rem 0 .38rem}
+.left h3 {margin:1.18rem 0 .64rem}
 .left .row {gap:.48rem}
 .setup button {font-size:.91rem;min-height:2.34rem;white-space:nowrap}
 .setup .spread,.setup small {font-size:.865rem;color:var(--soft)}
@@ -71,7 +72,7 @@ nav button {min-height:2.6rem;padding-inline:1.45rem}
 .setup .modehint {height:3.23rem;font-size:.92rem}
 .modehint .row {min-width:11.4rem}
 .modehint button {min-height:2.05rem}
-.hint {border-radius:.8rem;padding:.78rem 1rem;background:var(--tint);font-size:.85rem}
+.hint {border-radius:.65rem;padding:.78rem 1rem;background:var(--tint);font-size:.85rem}
 .hint b {display:block;margin-bottom:.26rem;font-size:.94rem}
 .right {padding-top:.95rem}
 .right .spread {min-height:2.47rem}
@@ -89,15 +90,14 @@ nav button {min-height:2.6rem;padding-inline:1.45rem}
 .check small {margin-left:auto;font-size:.8rem}
 .setup .check {padding:.2rem .58rem;min-height:2.06rem;font-size:.88rem}
 .setup .plain.check {padding:0}
-.attempts .row {gap:.27rem}
-.attempts button {min-height:1.74rem;width:2.4rem;border-radius:.42rem}
 .views button {gap:.47rem}
 .right .blue {color:var(--blue)}
 .right .views+.spread {margin-top:.14rem}
-.times {gap:.35rem}
-.times>button {padding:.15rem .28rem;flex:1 0 auto}
-.times>button:nth-child(5) {flex-grow:4}
-.times>button:last-child {flex-grow:2}
+.times {gap:.75rem}
+.times select {flex:1;min-height:2.75rem;padding:.45rem .65rem;color:var(--ink)}
+.times small {text-align:right;flex:1}
+#timing {text-align:right}
+.times .stepper {min-width:9.5rem}
 .stepper {display:flex;background:white;border:1px solid var(--line);border-radius:.63rem;align-items:stretch}
 .stepper input {width:4rem;flex:1;text-align:center;border:none;appearance:textfield;padding:0;font-size:1.1rem;font-weight:700}
 .stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button {appearance:none;margin:0}
@@ -128,6 +128,7 @@ nav button {min-height:2.6rem;padding-inline:1.45rem}
 .list>*+* {border-top:1px solid var(--line)}
 .list button:focus-visible {outline-offset:-3px}
 .list .entry {width:100%;display:grid;grid-template-columns:6rem 1fr 40%;gap:1.2rem;min-height:4.8rem;text-align:left}
+.entry img,.columns img,.mini {background:var(--neutral);border-radius:.2rem;padding:.2rem}
 .entry img {width:100%;height:3.6rem;object-fit:contain}
 .entry small {text-align:right}
 .entry strong {font-size:1.1rem}
@@ -144,8 +145,6 @@ form button {min-width:14rem}
 .codes .hint h2 {margin-bottom:1rem}
 .codes .hint p {font-size:.9rem;margin-top:.8rem}
 #feedback {color:var(--blue);min-height:1.5em}
-.panel .flashRow {display:grid;grid-template-columns:1.25fr 1fr 1.25fr 1.6fr;gap:.25rem;justify-items:start;padding-inline:1rem;width:100%}
-.flashRow+.flashRow {margin-top:-.85rem}
 ol {padding:0;list-style:none;counter-reset:step}
 li {position:relative;padding:0 0 1.1rem 3.5rem;color:var(--soft);line-height:1.45}
 li h3 {margin-bottom:.25rem;color:var(--ink)}
@@ -154,6 +153,7 @@ summary {color:var(--blue)}
 pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
 .inspect {text-align:center;align-items:center;gap:.72rem}
 .original {width:min(100%,calc(18rem * var(--ratio)));position:relative;aspect-ratio:var(--ratio);margin:.5rem auto}
+.mat {background:var(--neutral);border-radius:.8rem;padding:1.25rem;width:min(100%,38rem)}
 .original img {width:100%;height:100%}
 .outline {position:absolute;border:2px solid var(--ink);outline:2px solid white}
 .inspect strong {display:block}
@@ -182,13 +182,16 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
 .progress {background:var(--line);height:.38rem;flex-shrink:0;border-radius:.2rem;margin-top:1rem}
 .progress div {background:var(--blue);height:100%;border-radius:inherit}
 .prompt {flex:1;min-height:0;margin:1.55rem auto 1.88rem;display:grid;place-items:center;width:min(100%,41.5rem);text-align:center;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.play:not(.reverse) .prompt,.reverse .answer {background:var(--neutral);border-radius:.75rem}
+.play:not(.reverse) .prompt {padding:clamp(.6rem,2vmin,1.25rem)}
+.play:not(.reverse) .prompt:has(#hidden:not([hidden])) {background:var(--tint)}
+.reverse .answer {border:2px solid transparent}
+.reverse .answer:hover,.reverse .answer:focus-visible {border-color:var(--blue);box-shadow:inset 0 0 0 2px white}
 .prompt canvas,.answer canvas {width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
 #hidden h1 {margin-bottom:1rem}
 .answers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:.75rem 1rem;height:12.75rem}
 .answer {min-height:0;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);text-align:left;border-radius:.75rem;gap:.9rem;padding:.15rem 1rem;font-size:1.16rem;touch-action:manipulation}
 .key {width:1.75rem;height:1.75rem;font-size:.95rem;display:grid;place-items:center;background:var(--paper);color:var(--soft);font-weight:700;border-radius:.42rem}
-.answer:disabled {background:#fff0ee;border-color:#f7c6c0;color:var(--red)}
-.answer:disabled .key {color:white;background:var(--red)}
 .keys {text-align:center;margin-top:1rem}
 .reverse .prompt {margin:.8rem auto;width:100%}
 .reverse .answers {height:23.5rem;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.94rem}
@@ -211,8 +214,8 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
 .columns strong {display:flex;gap:.5rem;align-items:center;padding-right:.5rem;overflow-wrap:anywhere}
 .columns img,.mini {object-fit:contain;width:3.6rem;height:2.5rem;flex-shrink:0}
 .mini {width:2.2rem}
-.columns span {padding-right:.35rem}
-.practice {display:grid;grid-template-columns:1fr 1.05fr 1fr 1.1fr 1.45fr;gap:.55rem}
+.columns span {padding-right:.35rem;overflow-wrap:anywhere}
+.practice {display:grid;grid-template-columns:repeat(3,1fr) 1.3fr;gap:.55rem}
 .practice button:not(.primary) {font-size:.9rem;padding:.3rem}
 
 #saveScore label,.savedScore {display:flex;align-items:center;gap:.5rem;font-weight:700;color:var(--blue)}
@@ -262,6 +265,13 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   .home nav button:not(.plain) {min-width:0;padding-inline:0}
   .home nav .plain {min-height:2.1rem}
   .setup {display:block}
+  #poster {display:flex;align-items:stretch;border-radius:.72rem}
+  .sample {height:5.25rem;width:30%;padding:.55rem}
+  .explore {flex:1;min-width:0;padding:.6rem}
+  .explore>div {overflow-wrap:anywhere}
+  .times select {font-size:1rem}
+  .setup .left .hint {display:flex;align-items:center;gap:.6rem}
+  .setup .left .hint b {margin:0}
   .left {margin-top:.85rem}
   .setup button {min-height:2.75rem}
   .setup .check {min-height:2.55rem;white-space:normal}
@@ -269,12 +279,9 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   .right {padding-top:1.5rem}
   .right .spread {min-height:2.9rem}
   .stepper button {min-height:0}
-  .attempts button {min-height:2.25rem}
   .right {padding-bottom:calc(7.55rem + env(safe-area-inset-bottom))}
   .launch {position:fixed;left:50%;transform:translateX(-50%);width:min(94vw,32rem);bottom:0;padding:0 0 max(.65rem,env(safe-area-inset-bottom));background:var(--paper);z-index:2;box-shadow:0 -.5rem .7rem var(--paper)}
   .launch .spread {min-height:2.35rem}
-  .setup .times {display:grid;grid-template-columns:repeat(4,1fr)}
-  .times>:nth-child(n+5) {grid-column:span 2;min-height:2.75rem}
   .panel {padding:1.3rem .4rem;gap:1rem}
   .prefs,.filters {grid-template-columns:1fr 1fr;gap:.4rem}
   .list,#flags {max-height:60dvh}
@@ -287,7 +294,6 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   .scoreRow,.scoreRow .player strong {font-size:.82rem}
   .scoreGrid small {font-size:.75rem}
   .practice {grid-template-columns:1fr 1fr}
-  .practice .primary {grid-column:1/-1}
   .columns {grid-template-columns:6% 32% 30% 15% 17%}
   .columns .mini {display:none}
   .game {width:min(94vw,60rem);height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
@@ -314,10 +320,10 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   .setup .modes button {font-size:clamp(.72rem,3.35vw,.9rem)}
   .right h2 {font-size:1.28rem}
   .difficulty b {font-size:.81rem}
-  .explore {inset:auto 5% 3% 5%;gap:.45rem}
+  .explore {gap:.3rem;padding:.42rem}
   .explore strong {font-size:1.17rem;margin-top:.15rem}
   .setup .explore small {font-size:.68rem}
-  .setup .circle {width:2.6rem;min-height:2.6rem}
+  .setup .circle {width:2.35rem;min-height:2.5rem}
   .setup .groups {gap:.35rem}
   .setup .check {font-size:clamp(.77rem,3.36vw,.9rem);padding:.25rem .42rem;gap:.37rem}
   .setup .plain.check {padding-inline:0}
@@ -358,9 +364,6 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   .center .row {width:100%}
   .center .row button {min-width:0;flex:1}
   .center h1 {font-size:1.65rem}
-  .panel .flashRow {padding:.6rem .35rem;grid-template-columns:1.1fr .85fr 1.25fr 1.2fr;font-size:.8rem;overflow-wrap:anywhere}
-  .flashRow small {font-size:.76rem}
-  .flashRow+.flashRow {margin-top:-.6rem}
   form > *,.codes .primary {width:100%;flex-basis:100%}
   form input {font-size:1rem}
   .panel .hint {padding:1rem}
@@ -415,7 +418,6 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   .difficulty b {font-size:.72rem}
   .counts .stepper button {width:1.9rem}
   .setup .counts {gap:.23rem}
-  .attempts button {width:2rem}
   .views .icon {display:none}
   .game nav button {padding-inline:.45rem}
   .game .brand {font-size:1.08rem}
@@ -462,10 +464,6 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   .setup .modehint {height:2.85rem}
   .home header {padding-bottom:.32rem}
 }
-@media(max-width:650px) and (min-height:670px) {
-  #poster {height:clamp(10rem,23dvh,15rem);aspect-ratio:auto}
-  #poster>svg {height:95%;margin:auto}
-}
 @media(max-height:540px) and (min-width:660px) {
   .home {max-width:45rem}
   .home header {display:flex;flex-wrap:wrap}
@@ -475,11 +473,12 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   .home .brand {font-size:1.25rem}
   .setup {display:grid;grid-template-columns:40% minmax(0,1fr);gap:1.3rem}
   .setup .left .row {display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
-  .setup .left>.row:not(.modes) {grid-template-columns:repeat(3,1fr)}
   .left .modehint {flex-wrap:wrap;height:auto;margin:.7rem 0}
   .setup .modehint .row {display:flex;flex:1}
   .left .row button {font-size:.77rem}
-  .setup .left .explore {inset:auto 3% 4% 4%;gap:.35rem}
+  .setup .left .explore {gap:.35rem}
+  #poster {display:block}
+  .sample {height:8rem;width:100%}
   .explore strong {font-size:1rem}
   .explore strong.long {font-size:.74rem}
   .setup .circle {width:2.25rem;height:2.25rem;min-height:2.25rem}

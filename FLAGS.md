@@ -1,59 +1,44 @@
 # Flagline flag guide
 
-Use **Flag library** to search the catalog by name or category. Click a flag to inspect it. After a close-up or tiny crop round, the review shows the selected rectangle and the points calculation. Each entry includes a source link, variant, status, width-to-height ratio, file verification date and SHA-256 checksum.
+Open **Flag library** to search by name and filter by one or more categories. Select **All flags** to clear the category filter. Each flag has an artwork credit, licence, source link, file checksum and dimensions in the [inventory](catalog.json). The [catalog](CATALOG.md) lists the sources and licences in readable form.
 
 ## Coverage
 
-The catalog uses the [UN member and observer convention](https://flagpedia.net/about) for sovereign states. Each place belongs to one quiz category. These categories describe gameplay and make no claim about political recognition.
+All 347 flags and their previews are stored locally. The six categories contain 195 sovereign states, 29 territories, 44 islands, 16 regions, 13 disputed or historical flags and 50 U.S. states. Each flag belongs to one category. Alaska and Hawaii appear only under U.S. states. Washington, D.C. remains in Regions. Georgia has distinct labels for the country and the U.S. state.
 
-All 299 flags ship with the app and work offline. The [catalog](CATALOG.md) lists the files checked against the project inventory, grouped in the game as 195 sovereign states, 29 territories, 45 islands, 17 regions and 13 disputed or historical entries. The sources include the [variable-height Flagpedia pack](https://flagpedia.net/download/images), local drawings and 34 frozen Wikimedia Commons PNG renders. [Flagpedia documents its local variants](https://flagpedia.net/about). Colours in drawings can be approximations. Each build verifies file checksums, dimensions and the frozen previews and colour grids. Each challenge identifies its catalog edition and algorithm version.
+The sovereign state category follows the [UN member and observer convention](https://flagpedia.net/about). Categories make no claim about political recognition. Each build verifies the artwork checksums, dimensions, previews and colour grids.
 
 ## Quiz settings
 
-Choose Easy, Medium, Hard or Extreme to set the categories, flag view, attempts, exposure and count. Editing those settings switches the label to Custom. A preset that conflicts with the game format restores Classic. Select any combination of categories, or select all five at once. The flag can stay visible or disappear after a preset or custom duration (0.10–30 seconds). Under **Custom**, enter the number of seconds in steps of 0.01. The minus and plus buttons step by 0.10 seconds. The answers remain available. Pause or press P to hide the entire question and freeze both clocks. Resuming and retrying preserve the remaining display time.
+| Difficulty | Categories | View | Display | Flags |
+|---|---|---|---|---|
+| Easy | Sovereign states | Full flag | Always | 10 |
+| Medium | Sovereign states, territories and islands | Full flag | 2 s | 25 |
+| Hard | All | Full flag | 0.5 s | 50 |
+| Extreme | All | Tiny crop | 0.25 s | All |
 
-## Flash duration
+Choose any combination of categories or select all six. Change the view, count or duration to customise a round. Each question allows one answer. **Reverse** keeps all six full flags visible, so difficulty changes the categories and count only. **Survival** starts with one to three lives and takes one per error. **Time Attack** uses the preset categories, view and duration without a flag count. The flags reshuffle as needed until 60 or 120 seconds of play have elapsed. An unanswered flag at the buzzer is skipped.
 
-Under **Show flag for**, choose **Flash…** to see the requested duration, the nearest whole number of refresh intervals, the resulting target and record eligibility. At a fixed 60 Hz the shortest setting is 16.67 ms. Faster displays can also offer 8.33 or 4.17 ms. Use **83.33 ms** for a shared challenge across these four fixed rates.
+## Display time
 
-| Target | 60 Hz | 120 Hz | 144 Hz | 240 Hz |
-|---|---:|---:|---:|---:|
-| 100 ms | 6 | 12 | ≈14 | 24 |
-| 83.33 ms | 5 | 10 | 12 | 20 |
-| 50 ms | 3 | 6 | ≈7 | 12 |
-| 33.33 ms | 2 | 4 | ≈5 | 8 |
-| 16.67 ms | 1 | 2 | ≈2 | 4 |
-| 8.33 ms | — | 1 | ≈1 | 2 |
-| 4.17 ms | — | — | — | 1 |
+**Show flag for** includes Always, fixed durations down to 4.17 ms and Custom. Custom accepts 0.10 to 30 seconds in steps of 0.01. The buttons adjust by 0.10 seconds. The answers remain visible after the flag disappears.
 
-Counts marked ≈ are rounded. The web edition treats every Flash round as unranked. A dash means the request is shorter than one frame. Loading such a challenge on a slower display uses one frame and disables records. The code retains the original target.
+At 100 ms or less, the browser estimates a whole number of frames using its refresh callbacks, with a minimum of one. For example, a 4.17 ms request targets about 16.67 ms at 60 Hz and 4.17 ms at 240 Hz. The setup shows the estimated duration. Physical display time can vary. The requested duration determines the bonus, challenge and leaderboard. Every duration qualifies for records.
 
-Flagline estimates refresh intervals from browser animation callbacks and counts them from the first draw. It uses 60 Hz until an estimate is available. The browser cannot verify actual screen presentation or measure physical panel response. Short exposures share the 40% bonus cap. The 100 ms custom setting uses the same Flash rules.
+## Competition
 
-## Competition and learning
+All normal rounds are competitive. Press Pause or P to hide the question and freeze both clocks. Pausing or switching tabs makes the round unranked. A practice round started from results is also unranked. Review a row to see your answer, the full flag, any selected crop and the points calculation.
 
-Casual and Competitive records are separate. Pausing or losing focus in Competitive makes the result unranked. Open Challenge codes, generate a code, and use it on every device, including the one that generated it. Editing the setup releases the challenge. The code includes the library edition, quiz algorithm, random seed and game settings. Display preferences stay local.
-
-Reverse asks for a flag given the name. Survival gives one to three lives, one attempt per flag. Time Attack counts correct answers in 60 or 120 seconds or until the deck runs out. Survival and Time Attack count the full planned deck in the possible points. A timed-out flag remains visible for review.
-
-Adaptive practice uses weighted sampling without replacement. Errors, repeat guesses, persistent confusions, slow responses and time since the last review increase priority. A run of quick first-attempt successes reduces it. Neither adaptive nor review rounds qualify for records.
-
-The result columns sort in either direction. Select checkboxes to practise a custom list. Click a row for full guess names, the source, the original crop and the points calculation. Records, favourites, preferences and learning history stay in local storage for this browser and site. Clearing site data removes them.
+Generate a challenge code and select **Use code** on every device, including the one that generated it. The code fixes the library edition, quiz settings and random seed. Editing settings releases the challenge. FL3 uses separate challenges and records because the available flags and scoring changed.
 
 ## Scoring
 
-Performance is the sum of points earned divided by the sum available, shown as a percentage. Records compare the exact ratios before rounding for display, then the shorter total time. The results screen shows the difference from the previous best in percentage points and seconds.
-
-The maximum for one question is the rounded product of its base value, viewing multiplier, attempt allowance and display bonus.
-
-- States earn 100 base points, territories 125, islands 135, regions 140 and disputed or historic flags 150. These weights are game design choices. A given flag keeps its base value across sets.
-- Full flags pay 1×, close-ups 1.6× and tiny crops 2.2×. Crop size varies within a tier, so a random rectangle cannot change the possible points.
-- Choosing one, two or three attempts gives 100%, 90% or 80% of that value. A correct first, second or third guess retains 100%, 55% or 30%. A miss earns zero. A repeated disabled answer has no effect.
-- The display bonus is 12% for 2 seconds, 22% for 1 second and 40% for 0.25 seconds. Custom times use the integer part of 60 divided by (1 + seconds), minus 8, limited to 0–40%. Unlimited display earns no bonus.
-- Speed credit is 100% for one second, then 75% plus 25% divided by (1 + seconds beyond the first / 4). This gives 87.5% at five seconds and 80% at seventeen seconds. Time includes retries and excludes countdown, loading and pauses.
-- Multiply the question maximum by guess and speed credit, round once, then add the points across the round. Results also show correct flags and time. Practice is unranked. Earlier correct-count records are kept separate from points records.
-
-Ten full state flags with unlimited display have a ceiling of 1,000 points. Select **Extreme** for the highest possible score. Mixed random samples show a range before the draw and the actual maximum in results.
+- Sovereign states earn 100 base points, territories 125, islands 135, regions and U.S. states 140, and disputed or historical flags 150.
+- Full flags use the base value. Tiny crops multiply it by 2.2.
+- Always adds no bonus. For a timed display, divide 60 by one plus the requested seconds, round down, subtract 8 and clamp the result to 0–50%. This gives 12% at 2 s, 32% at 0.5 s, 40% at 0.25 s and 50% at 4.17 ms.
+- Multiply the base by the view multiplier and the display factor, then round to the nearest point. For example, a U.S. state in Extreme has a maximum of 431 points (140 × 2.2 × 1.4, rounded).
+- A correct answer within one second earns full points. After that, speed credit is 75% plus 25% divided by one plus the extra seconds divided by four. That gives 87.5% at five seconds and 80% at seventeen seconds. Multiply the maximum by speed credit and round to the nearest point. A wrong answer earns zero. Time excludes countdowns, loading and pauses.
+- Accuracy is the percentage of answered flags that were correct. Streak is the longest sequence of correct answers. **Time Attack** ranks by correct answers, then total points. Other modes compare the percentage of the planned maximum, including unreached flags in Survival, then the shorter total time. In a mixed draw the setup shows a range and results show the actual maximum.
 
 ## Selected variants and references
 
@@ -62,9 +47,13 @@ Ten full state flags with unlimited display have a ceiling of 1,000 points. Sele
 - French Guiana uses the [green and yellow local flag with a red star](https://www.crwflags.com/fotw/Flags/gf.html). Western Sahara uses the [Sahrawi design](https://flagpedia.net/western-sahara). New Caledonia uses the [local Kanak flag](https://flagpedia.net/new-caledonia). Local use can differ from legal status.
 - Curaçao follows the [government construction rules](https://gobiernu.cw/wp-content/uploads/2024/10/99.-GT-Lv-Curacaose-vlag.pdf). Puerto Rico follows the [common construction with a star diameter of two fifths of the height](https://commons.wikimedia.org/wiki/File:Flag_of_Puerto_Rico_(sheet_of_construction).svg).
 - Nordic references include [Norway](https://www.norden.org/en/information/norwegian-flag), [Sweden](https://www.norden.org/en/information/swedish-flag), [Denmark](https://www.norden.org/en/information/danish-flag), [Greenland](https://www.norden.org/en/information/greenland-flag), [Åland](https://www.norden.org/en/information/aland-flag) and the [Faroe Islands](https://www.norden.org/en/information/faroese-flag). The UK Flag Registry lists the proportions for [Orkney](https://www.flaginstitute.org/wp/flags/orkney-flag/) and [Shetland](https://www.flaginstitute.org/wp/flags/shetland-flag/).
-- Peru, Bolivia and Costa Rica use civil designs. Questions avoid pairing near-identical flags such as Chad and Romania. Close-ups favour identifiable colour boundaries and reduce the likelihood of alternatives with the same visible pattern.
+- Peru, Bolivia and Costa Rica use civil designs. Questions avoid pairing near-identical flags such as Chad and Romania. Tiny crops favour identifiable colour boundaries and reduce the likelihood of alternatives with the same visible pattern.
 
 ## Regional sources
+
+[Flagpedia](https://flagpedia.net/about) lists its flag artwork as public domain. The [country pack](https://flagpedia.net/download/images) and 48 [U.S. state flags](https://flagpedia.net/us-states) from [FlagCDN](https://flagcdn.com/) are included locally. Alaska and Hawaii retain their existing Wikimedia Commons artwork and credits below. The individual Flag library pages link to the source files. Original Flagline drawings are included under the project MIT licence. The catalog records the public domain notices or Creative Commons licences from the linked Commons pages.
+
+For educational sharing, keep the bundled source and licence information with the game. Laws governing official symbols can apply independently of copyright.
 
 [The Nordic Council](https://www.norden.org/en/information/sami-flag) and the [Sámi Council measurements](https://www.crwflags.com/FOTW/flags/xn_sami.html) inform the Sámi design. Other references include the [District of Columbia](https://os.dc.gov/page/dc-symbols), [La Palma government order](https://www.gobiernodecanarias.org/boc/1991/001/003.html), [Kurdistan Regional Government](https://austria.gov.krd/en/flagge-und-hymne/), [Juan Fernández municipality flag history](https://www.crwflags.com/fotw/flags/cl-jfe.html) and [Barotseland historical designs](https://www.crwflags.com/fotw/flags/zm_ba.html).
 

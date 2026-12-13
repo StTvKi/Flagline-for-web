@@ -1,14 +1,17 @@
 'use strict';
 class Round {
-  constructor(c,questions,practice,code,hz) {
+  constructor(c,questions,practice,code,hz,seed=0n) {
     this.c=c;
     this.questions=questions;
-    this.planned=questions.length;
-    this.limit=questions.reduce((n,q)=>n+q.limit,0);
+    if(timeAttack(c)) this.seed=seed;
+    else {
+      this.planned=questions.length;
+      this.limit=questions.reduce((n,q)=>n+q.limit,0);
+    }
     this.practice=practice;
     this.code=code;
     this.index=this.correct=this.streak=this.longest=this.points=this.total=0;
-    this.cap=c.mode>=5?(c.mode-4)*60000:Infinity;
+    this.cap=timeAttack(c)?(c.mode-4)*60000:Infinity;
     this.lives=c.mode>=2 && c.mode<=4?c.mode-1:Infinity;
     this.hz=hz;
     this.frames=flash(c.ms)?framePlan(c.ms,hz).frames:0;
@@ -16,10 +19,7 @@ class Round {
     this.resetClock();
   }
   get current() {return this.questions[this.index]}
-  get eligible() {
-    // Browser callbacks cannot confirm actual panel refreshes.
-    return !this.practice && this.c.style!=='Adaptive' && !this.frames && !(this.paused && this.c.style==='Competitive');
-  }
+  get eligible() {return !this.practice && !this.paused}
   resetClock() {
     this.start=null;
     this.used=this.spent=this.presented=0;
@@ -50,9 +50,9 @@ class Round {
   }
   expire(now) {
     if(this.total+this.elapsed(now)<this.cap) return false;
-    this.current.time=this.cap-this.total;
+    // A single answer completes a flag, so the current one is still unanswered.
     this.total=this.cap;
-    this.questions.length=++this.index;
+    this.questions.length=this.index;
     this.timeout=true;
     this.resetClock();
     return true;
@@ -61,70 +61,53 @@ class Round {
     const q=this.current;
     if(!q || this.start===null || now<=this.start || !Number.isInteger(slot) || slot<0 || slot>5) return;
     if(this.expire(now)) return 'done';
-    const pick=q.choices[slot];
-    if(q.picks.includes(pick)) return;
-    q.picks.push(pick);
-    q.correct=q.id===pick;
-    if(!q.correct && q.picks.length<this.c.tries) return 'retry';
+    q.pick=q.choices[slot];
+    q.correct=q.id===q.pick;
     q.time=this.elapsed(now);
-    q.points=Math.round(q.limit*credit(q)/100*speed(q.time));
+    q.points=q.correct?Math.round(q.limit*speed(q.time)):0;
     this.points+=q.points;
     this.total+=q.time;
     if(q.correct) this.correct++;
     else this.lives--;
-    this.streak=q.correct && q.picks.length===1 ? this.streak+1 : 0;
+    this.streak=q.correct ? this.streak+1 : 0;
     this.longest=Math.max(this.longest,this.streak);
     this.index++;
     this.resetClock();
     if(!this.lives) this.questions.length=this.index;
+    if(timeAttack(this.c) && !this.current) {
+      // Continue the same challenge deterministically when the category runs out.
+      const more=draw(this.c,++this.seed);
+      if(more.length>1 && more[0].id===q.id) more.push(more.shift());
+      this.questions.push(...more);
+    }
     return this.current?'next':'done';
   }
 }
 
-function study(c,history,rng,now=Date.now()) {
-  return members(c.groups).map(id=>{
-    const h=history[catalog[id].code];
-    let weight=4;
-    if(h) {
-      const age=Math.max(0,now-h.last)/86400000;
-      const confused=Math.min(5,Math.max(0,...Object.values(h.confusions)));
-      weight=(1+h.errors*9+h.slow*2+h.retries*4+confused+Math.min(6,age/2))/(1+Math.min(h.mastery,10)*.8);
-    }
-    return {id, value:Math.floor(-Math.log((rng.pick(1000000)+1)/1000001)/weight*1e9)};
-  }).sort((a,b)=>a.value-b.value).slice(0,c.count??Infinity).map(a=>a.id);
-}
-function learn(history,questions) {
-  for(const q of questions) {
-    const code=catalog[q.id].code;
-    const h=history[code]??={seen:0,errors:0,slow:0,retries:0,mastery:0,confusions:{}};
-    const first=q.correct && q.picks.length===1;
-    h.seen++;
-    h.last=Date.now();
-    h.errors=h.errors*.65+Number(!q.correct);
-    h.slow=h.slow*.65+Math.min(2,Math.max(0,(q.time-2000)/5000));
-    h.retries=h.retries*.65+Math.max(0,q.picks.length-1);
-    h.mastery=first && q.time<4000?h.mastery+1:0;
-    if(first) for(const name in h.confusions) {
-      if(--h.confusions[name]<=0) delete h.confusions[name];
-    }
-    for(const id of q.picks) if(id!==q.id) {
-      const wrong=catalog[id].code;
-      h.confusions[wrong]=(h.confusions[wrong]||0)+1;
-    }
+const profileKey='flagline.web.v2';
+const emptyProfile=()=>({setup:{...presets[0],mode:0},display:[false,false,false,false],favorites:[],records:{}});
+// Copy preferences once. The previous game and its scores retain their own storage.
+function previousProfile() {
+  const convert=({mode,groups,view,count,ms})=>({mode,groups:groups===59?ALL:groups,view:view?1:0,count,ms});
+  for(const key of ['flagline.web.v1','flagline.web.v1.backup']) {
+    try {
+      const old=JSON.parse(localStorage.getItem(key));
+      if(!old) continue;
+      const p={setup:convert(old.setup),display:old.display,records:{},
+        favorites:old.favorites.map(f=>({name:f.name,setup:convert(f.setup)}))};
+      if(validateProfile(p)) return p;
+    } catch { /* Leave incompatible profiles untouched. */ }
   }
+  return emptyProfile();
 }
-
-const profileKey='flagline.web.v1';
-const emptyProfile=()=>({setup:{...presets[0],style:'Casual',mode:0},display:[false,false,false,false],favorites:[],records:{},history:{}});
 const positive=n=>Number.isFinite(n)&&n>=0;
 const dictionary=d=>d && typeof d==='object' && !Array.isArray(d);
 function validateProfile(p) {
   return valid(p?.setup) && Array.isArray(p.display) && p.display.length===4 && p.display.every(v=>typeof v==='boolean') &&
     Array.isArray(p.favorites) && p.favorites.every(f=>typeof f.name==='string' && valid(f.setup)) &&
     dictionary(p.records) && Object.values(p.records).every(r=>positive(r?.time)&&Number.isInteger(r.points)&&r.points>=0&&
-      Number.isInteger(r.limit)&&r.limit>0&&r.points<=r.limit) &&
-    dictionary(p.history) && Object.values(p.history).every(h=>dictionary(h)&&
-      [h.last,h.seen,h.errors,h.slow,h.retries,h.mastery].every(positive)&&dictionary(h.confusions)&&Object.values(h.confusions).every(positive));
+      (r.limit===undefined ? Number.isSafeInteger(r.correct)&&r.correct>=0 :
+        Number.isInteger(r.limit)&&r.limit>0&&r.points<=r.limit));
 }
 let lastSaved=null, storageBlocked=false;
 function loadProfile() {
@@ -145,7 +128,7 @@ function loadProfile() {
       warn('Saved data could not be read. Your original data has been kept.');
     }
   } catch {warn('Browser storage unavailable. Play will continue in memory.')}
-  return emptyProfile();
+  return previousProfile();
 }
 function saveProfile(p) {
   try {

@@ -56,6 +56,10 @@ async function test() {
   await call('Page.enable');
   await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
   await wait('.setup');
+  const exposure=value=>js(`{const field=document.querySelector('#exposure');field.value='${value}';field.dispatchEvent(new Event('change',{bubbles:true}))}`);
+  assert.doesNotMatch(await js("document.body.innerText"),/Play style|Adaptive|Casual|Close-up|All extras|Attempts|Flash/i);
+  assert.equal(await js("document.querySelectorAll('.groups button').length"),6);
+  assert.equal(await js("document.querySelectorAll('.views button').length"),2);
   const screens=[[1050,730],[800,610],[1440,900],[390,844,true],[320,568,true],[844,390,true]];
   for(const s of screens) {
     await size(...s);await pause(80);
@@ -70,10 +74,32 @@ async function test() {
     }
   }
   await size(390,844,true);
+  await click('preset:2');
+  assert.equal(await js("document.querySelector('#exposure').value"),'500');
+  assert.equal(await js("document.querySelector('#count').value"),'50');
+  await click('mode:1');await click('preset:3');
+  assert(await js("!!document.querySelector('.reverse-info') && !document.querySelector('#exposure')"));
+  assert.match(await js("document.querySelector('.launch').innerText"),/Extreme · 347 flags/);
+  await click('mode:0');await click('preset:0');
+  await click('help');await click('help:1');
+  assert.match(await js("document.querySelector('ol').innerText"),/U.S. states 140/);
+  await click('home');
   await click('scores');
   await wait('.emptyScores');
   await click('home');
   await click('library');
+  await click('filter:4');
+  assert.equal(await js("document.querySelector('#matches').textContent"),'50 flags');
+  // Exercise the offscreen state previews as well as the ones in the viewport.
+  await js("Promise.all(Array.from(document.querySelectorAll('#flags img'),img=>{img.loading='eager';return img.decode()})).then(()=>true)");
+  await shot('states');
+  await js("document.querySelector('.entry').click()");
+  assert.match(await js("document.querySelector('.inspect').innerText"),/Public domain/);
+  await click('closeInspect');
+  await click('filter:8');
+  assert.equal(await js("document.querySelector('#matches').textContent"),'94 flags');
+  await click('filter:63');
+  assert.equal(await js("document.querySelector('#matches').textContent"),'347 flags');
   await js(`const search=document.querySelector('#search'); search.value='Sao Tome';search.dispatchEvent(new Event('input',{bubbles:true}))`);
   assert.match(await js(`document.querySelector('#flags').innerText`),/São Tomé/);
   await js(`document.querySelector('.entry').click()`);
@@ -83,7 +109,7 @@ async function test() {
   await js(`document.querySelector('#favorite input').value='My setup';document.querySelector('#favorite').requestSubmit()`);
   await click('hud:0');await click('use:0');
   await click('codes');
-  await js(`document.querySelector('#useCode input').value='FL1-25461E31-QBR00-0540Z-XQ5TK-1V58CGG';document.querySelector('#useCode').requestSubmit()`);
+  await js(`document.querySelector('#useCode input').value='FL3-D413FEBD-KZ800-00M0Z-XQ5TK-1V58CGG';document.querySelector('#useCode').requestSubmit()`);
   assert.match(await js('document.body.innerText'),/Challenge ready/);
   await click('start');await wait('.answer');
   await shot('phone');
@@ -123,27 +149,27 @@ async function test() {
   }
   await key('Escape');await click('home');
   await size(390,844,true);
-  await click('mode:0');await click('style:0');
+  await click('mode:0');
   await click('preset:3');await click('start');await wait('.answer');
-  assert.match(await js('document.body.innerText'),/Flag 1 of 299/);
+  assert.match(await js('document.body.innerText'),/Flag 1 of 347/);
   await pause(350);
   await wait('#hidden:not([hidden])');
   await call('Emulation.setTouchEmulationEnabled',{enabled:true});
   const {x,y}=await js("const box=document.querySelector('.answer').getBoundingClientRect();({x:box.x+25,y:box.y+25})");
   await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
   await pause(90);
-  assert.match(await js('document.body.innerText'),/Flag 2 of 299/);
+  assert.match(await js('document.body.innerText'),/Flag 2 of 347/);
   await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await pause(100);
-  assert.match(await js('document.body.innerText'),/Flag 2 of 299/);
+  assert.match(await js('document.body.innerText'),/Flag 2 of 347/);
   await key('Escape');await click('home');
-  await click('preset:0');await click('custom');
+  await click('preset:0');await exposure('custom');
   await js("const num=document.querySelector('#seconds');num.value='1.28';num.dispatchEvent(new Event('change',{bubbles:true}))");
   assert.equal(await js("document.querySelector('#seconds').value"),'1.28');
-  await click('flash');await pause(700);await shot('flash');await click('flashTime:83');
-  await click('flash');
-  const fastest=await js("Array.from(document.querySelectorAll('.flashRow:not(:disabled)[data-action]')).at(-1).dataset.action");
-  await click(fastest);
+  await exposure(83);
+  assert.match(await js("document.querySelector('#timing').textContent"),/frame/);
+  await shot('shortTime');
+  await exposure(4);
   // Make drawing each flag take longer than one refresh. Observe the cover,
   // the exposed canvas and the memory prompt on consecutive browser updates.
   await js(`window.flashTest=(async()=>{
@@ -186,11 +212,25 @@ async function test() {
   await wait('.results');
   assert(await js("!document.querySelector('#saveScore')"));
   await click('home');
+  // No interruption on this one-frame run, so the score must be eligible.
+  await click('group:1');await click('group:4');await click('count:10');
+  await js("const count=document.querySelector('#count');count.value='1';count.dispatchEvent(new Event('change',{bubbles:true}))");
+  await click('start');await wait('#hidden:not([hidden])');await key('1');
+  await wait('.results');
+  assert(await js("!!document.querySelector('#saveScore')"));
+  await js("document.querySelector('.reviewRow button').click()");
+  assert.match(await js("document.querySelector('.inspect').innerText"),/140 base × 1 × 150% display ≈ 210 possible/);
+  await click('closeInspect');
+  await js("document.querySelector('#player').value='Kai';document.querySelector('#saveScore').requestSubmit()");
+  await wait('.myScore');
+  assert.match(await js("document.querySelector('.boardPicker summary').textContent"),/U.S. states.*4.17 ms/);
+  await js("window.confirm=()=>true");await click('removeScore:0');
+  await click('results');await click('home');
   await click('preset:0');await click('group:1');
   assert(await js("document.querySelector('.start').disabled"));
   await click('group:1');
   await click('codes');
-  await js("document.querySelector('#useCode input').value='FL1-25461E31-QBR00-0540Z-XQ5TK-1V58CGG';document.querySelector('#useCode').requestSubmit()");
+  await js("document.querySelector('#useCode input').value='FL3-D413FEBD-KZ800-00M0Z-XQ5TK-1V58CGG';document.querySelector('#useCode').requestSubmit()");
   await click('start');await wait('.answer');
   for(let i=0;i<10;i++){await wait('.answer');await key(i===0?'4':'1')}
   await wait('.results');
@@ -249,6 +289,36 @@ async function test() {
   await click('removeScore:0');
   assert.deepEqual(await names(),['Bo','Ada',player]);
   await click('home');
+  // Time Attack challenge without a count. Keep playing until timeout.
+  await size(390,844,true);
+  await click('codes');
+  await js("document.querySelector('#useCode input').value='FL3-D413FEBD-WGX00-0000Z-XQ5TK-1V58CGG';document.querySelector('#useCode').requestSubmit()");
+  assert(await js("!document.querySelector('#count,.counts')"));
+  assert.doesNotMatch(await js("document.querySelector('.launch').innerText"),/possible|\d+ flags?/);
+  await shot('timedSetup');
+  await click('start');await wait('.answer');
+  for(const digit of '4556633542661563225115311545146351312') {
+    await key(digit);
+    await wait('.answer');
+  }
+  assert.equal(await js("document.querySelector('.status strong').innerText"),'Flag 38');
+  await js("const realNow=performance.now.bind(performance);performance.now=()=>realNow()+60000;void 0");
+  await wait('.results');
+  assert.deepEqual(await js("Array.from(document.querySelectorAll('.stats strong'),e=>e.innerText).slice(0,3)"),['37','0','100.0%']);
+  assert.equal(await js("document.querySelectorAll('.reviewRow').length"),37);
+  assert.doesNotMatch(await js("document.querySelector('.results').innerText"),/of \d+ flags|NaN|Time expired|\d+ \/ \d+/);
+  await shot('timedResults');
+  await js("document.querySelector('#player').value='Liv';document.querySelector('#saveScore').requestSubmit()");
+  await wait('.myScore');
+  assert.match(await js("document.querySelector('.myScore').innerText"),/100\.0%/);
+  await call('Page.reload');await pause(500);await wait('.setup');
+  assert.match(await js("document.querySelector('.difficulty b').textContent"),/37 correct/);
+  await click('scores');
+  assert.deepEqual(await names(),['Liv']);
+  await click('home');
+  await click('mode:0');
+  assert.equal(await js("document.querySelector('#count').value"),'195');
+  await js("const storageKey=Object.keys(localStorage).find(k=>k.startsWith('flagline.scores.'))");
   await js("localStorage.setItem(storageKey,'broken')");
   await click('scores');
   assert.equal(await js("localStorage.getItem(storageKey)"),'broken');

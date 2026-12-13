@@ -1,56 +1,55 @@
 'use strict';
-// The catalog order and all RNG calls are part of the FL1 / FL2 wire format.
-const ALL = 59, EXTRAS = 58, GRID = 36;
+// Catalog order and random draws are part of the challenge format.
+const ALL = 63, GRID = 36;
 const categories = [
   [1, 'Sovereign states', 100, 'SovereignState'], [2, 'Territories', 125, 'Territory'],
   [8, 'Islands', 135, 'Island'], [16, 'Regions', 140, 'Region'],
-  [32, 'Disputed & historic', 150, 'DisputedHistoric'], [EXTRAS, 'All extras'], [ALL, 'Everything']
+  [32, 'Disputed & historic', 150, 'DisputedHistoric'], [4, 'U.S. states', 140, 'USState']
 ];
 const levels = ['Easy', 'Medium', 'Hard', 'Extreme'];
 const presets = [
-  {groups:1, view:0, tries:1, count:10, ms:0},
-  {groups:11, view:0, tries:1, count:25, ms:2000},
-  {groups:ALL, view:1, tries:2, count:50, ms:1000},
-  {groups:ALL, view:2, tries:1, count:null, ms:250}
+  {groups:1, view:0, count:10, ms:0},
+  {groups:11, view:0, count:25, ms:2000},
+  {groups:ALL, view:0, count:50, ms:500},
+  {groups:ALL, view:1, count:null, ms:250}
 ];
-const views = ['Full flag','Close-up','Tiny crop'];
-const styles = ['Casual','Competitive','Adaptive'];
+const views = ['Full flag','Tiny crop'];
 const modes = ['Classic','Reverse','Survival','Time Attack'];
+const timeAttack = c => c.mode>=5;
 const modeName = m => modes[m < 2 ? m : m < 5 ? 2 : 3];
 const modeLabel = m => m < 2 ? modes[m] : m < 5 ? `Survival · ${m-1} ${m===2?'life':'lives'}` : `Time Attack · ${(m-4)*60} s`;
 const ticks = [24,20,12,8,4,2,1];
 const flashId = n => Math.round(n*1000/240);
 const flash = ms => ticks.find(n=>flashId(n)===ms);
 const msLabel = ms => Number(ms.toFixed(2))+' ms';
-const exposure = ms => flash(ms) ? msLabel(flash(ms)*1000/240) : ms ? ms/1000+' s' : 'Unlimited';
+const exposure = ms => flash(ms) ? msLabel(flash(ms)*1000/240) : ms ? ms/1000+' s' : 'Always';
 function framePlan(ms,hz) {
   const target = flash(ms)*hz/240;
   const frames = Math.max(1,Math.round(target));
-  return {frames, duration:frames*1000/hz, short:target<0.998};
+  return {frames, duration:frames*1000/hz};
 }
 function valid(s) {
-  return s && styles.includes(s.style) && Number.isInteger(s.mode) && s.mode>=0 && s.mode<=6 &&
+  return s && Number.isInteger(s.mode) && s.mode>=0 && s.mode<=6 &&
     Number.isInteger(s.groups) && s.groups>=0 && s.groups<=ALL && !(s.groups & ~ALL) &&
-    [0,1,2].includes(s.view) && [1,2,3].includes(s.tries) &&
+    [0,1].includes(s.view) &&
     (s.count===null || Number.isInteger(s.count) && s.count>=1 && s.count<=catalog.length) &&
     (s.ms===0 || !!flash(s.ms) || Number.isInteger(s.ms) && s.ms>=100 && s.ms<=30000 && s.ms%10===0);
 }
 function effective(s) {
   const c = {...s};
+  if (timeAttack(c)) c.count=null;
   if (c.mode===1) c.view=c.ms=0;
-  if (!c.view || c.mode>=2 && c.mode<=4) c.tries=1;
   return c;
 }
 const members = groups => catalog.filter(f=>f.group & groups).map(f=>f.id);
-const groupLabel = g => categories.find(row=>row[0]===g)?.[1] || categories.slice(0,5).filter(([bit])=>g&bit).length+' categories';
-const bonus = ms => ms ? Math.max(0,Math.floor(60000/(Math.max(ms,250)+1000))-8) : 0;
-const allowance = tries => 110-10*tries;
-const multiplier = view => [100,160,220][view];
-const limit = (f,c) => Math.round(f.base*multiplier(c.view)*allowance(c.tries)*(100+bonus(c.ms))/1e6);
-const keyFor = c => [edition,c.style,c.mode,c.groups,c.view,c.tries,Math.min(c.count??Infinity,members(c.groups).length),c.ms].join('-');
+const groupLabel = g => g===ALL?'All categories':categories.find(row=>row[0]===g)?.[1] || categories.filter(([bit])=>g&bit).length+' categories';
+const bonus = ms => ms ? Math.min(50,Math.max(0,Math.floor(60000/(ms+1000))-8)) : 0;
+const multiplier = view => view ? 2.2 : 1;
+const limit = (f,c) => Math.round(f.base*multiplier(c.view)*(100+bonus(c.ms))/100);
+const keyFor = c => [edition,c.mode,c.groups,c.view,timeAttack(c)?'timed':Math.min(c.count??Infinity,members(c.groups).length),c.ms].join('-');
 const speed = ms => .75+.25/(1+Math.max(0,ms-1000)/4000);
-const credit = q => q.correct ? [100,55,30][q.picks.length-1] : 0;
-const beats = (a,b) => a.points*b.limit>b.points*a.limit || (a.points*b.limit===b.points*a.limit && a.time<b.time);
+const beats = (a,b,timed=false) => timed ? a.correct>b.correct || (a.correct===b.correct && a.points>b.points) :
+  a.points*b.limit>b.points*a.limit || (a.points*b.limit===b.points*a.limit && a.time<b.time);
 
 const u64 = n => BigInt.asUintN(64,n);
 function randomSeed() {
@@ -74,17 +73,18 @@ class Rng {
 }
 
 const alphabet='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-function encode(s,seed,version=flash(s.ms)?2:1) {
-  const duration = version===2 ? flash(s.ms) : s.ms/10;
-  const body = seed | BigInt(s.groups)<<64n | BigInt(s.view)<<70n | BigInt(s.tries)<<72n |
-    BigInt(s.count||0)<<74n | BigInt(duration)<<83n | BigInt(s.mode)<<95n;
-  let check=body | (version===2 ? 2n<<120n : 0n), crc=-1;
+// FL3 uses one duration in milliseconds for every exposure. 98 data bits + 12 check bits.
+function challengeCode(settings,seed) {
+  const s=effective(settings);
+  const body = seed | BigInt(s.groups)<<64n | BigInt(s.view)<<70n |
+    BigInt(s.count||0)<<71n | BigInt(s.ms)<<80n | BigInt(s.mode)<<95n;
+  let check=body | 3n<<120n, crc=-1;
   for (let i=0;i<16;i++,check>>=8n) {
     crc ^= Number(check&255n);
     for (let k=0;k<8;k++) crc=(crc>>>1)^((crc&1)?0xedb88320:0);
   }
   const packed=body | BigInt(~crc&4095)<<98n;
-  let code=`FL${version}-${edition}`;
+  let code=`FL3-${edition}`;
   for(let i=21;i>=0;i--) {
     if(i%5===1 && i!==1) code+='-';
     code+=alphabet[Number(packed>>BigInt(i*5)&31n)];
@@ -93,7 +93,7 @@ function encode(s,seed,version=flash(s.ms)?2:1) {
 }
 function parseCode(code) {
   const clean=code.replace(/[\s-]/g,'').toUpperCase();
-  const v=clean.startsWith('FL2')?2:1, prefix=`FL${v}${edition}`;
+  const prefix=`FL3${edition}`;
   if(!clean.startsWith(prefix)) throw Error('Different library or quiz version.');
   const bad=Error('Check the challenge code and try again.');
   const payload=clean.slice(prefix.length);
@@ -104,11 +104,9 @@ function parseCode(code) {
     value=value*32n+BigInt(alphabet.indexOf(ch));
   }
   const read=(offset,mask)=>Number(value>>BigInt(offset)&BigInt(mask));
-  const duration=read(83,4095), seed=u64(value);
-  if(v===2 && !ticks.includes(duration) || v===1 && duration>0 && duration<10) throw bad;
-  const setup={groups:read(64,63),view:read(70,3),tries:read(72,3),count:read(74,511)||null,
-    ms:v===2?flashId(duration):duration*10,style:'Competitive',mode:read(95,7)};
-  if(!valid(setup)||!setup.groups||encode(setup,seed,v).replaceAll('-','')!==clean) throw bad;
+  const seed=u64(value);
+  const setup={groups:read(64,63),view:read(70,1),count:read(71,511)||null,ms:read(80,32767),mode:read(95,7)};
+  if(!valid(setup)||!setup.groups||challengeCode(setup,seed).replaceAll('-','')!==clean) throw bad;
   return {setup,seed};
 }
 
@@ -185,19 +183,14 @@ function ambiguous(a,b,{x,y,w,h}) {
   }
   return false;
 }
-function crop(f,rng,tiny) {
+function crop(f,rng) {
   const niue=f.code==='nu', avoid=f.family==='ensign'&&!niue || f.code==='hawaii';
   const bands=f.family==='bands', vertical=f.family==='vertical', p=f.pixels;
   let best=0,result=null;
   const count=new Uint16Array(10);
   for(let t=0;t<96;t++) {
-    let w=8+rng.pick(8), h=9+rng.pick(9);
-    if(bands) {h=14+rng.pick(6); w=7+rng.pick(5)}
-    if(vertical) {w=14+rng.pick(6); h=7+rng.pick(5)}
-    if(tiny) {
-      w=bands?4+rng.pick(2):vertical?14+rng.pick(4):6+rng.pick(4);
-      h=bands?14+rng.pick(4):vertical?4+rng.pick(2):6+rng.pick(4);
-    }
+    const w=bands?4+rng.pick(2):vertical?14+rng.pick(4):6+rng.pick(4);
+    const h=bands?14+rng.pick(4):vertical?4+rng.pick(2):6+rng.pick(4);
     const x=rng.pick(GRID+1-w), y=rng.pick(GRID+1-h);
     if(avoid && x<GRID/2) continue;
     count.fill(0);
@@ -214,7 +207,7 @@ function crop(f,rng,tiny) {
     if(score>best) {best=score; result=[{x,y,w,h},mask]}
   }
   if(result) return result;
-  const n=tiny?9:14, start=rng.pick(p.length);
+  const n=9, start=rng.pick(p.length);
   const origin=v=>Math.max(0,Math.min(GRID-n,v-Math.floor(n/2)));
   for(let i=0;i<p.length;i++) {
     const k=(i+start)%p.length,x=k%GRID,y=Math.floor(k/GRID);
@@ -226,7 +219,7 @@ function crop(f,rng,tiny) {
   return null;
 }
 function question(id,pool,c,rng) {
-  const a=catalog[id], region=c.view?crop(a,rng,c.view===2):[full,a.colors];
+  const a=catalog[id], region=c.view?crop(a,rng):[full,a.colors];
   if(!region) return null;
   const [uv,visible]=region, patch=c.view?edges(a.pixels,uv):a.edges;
   const candidates=[];
@@ -245,11 +238,11 @@ function question(id,pool,c,rng) {
   }
   if(choices.length!==6) return null;
   rng.shuffle(choices);
-  return {id,uv,choices,limit:limit(a,c),picks:[],time:0,points:0,correct:false};
+  return {id,uv,choices,limit:limit(a,c),pick:null,time:0,points:0,correct:false};
 }
 function draw(c,seed,practice) {
   const rng=new Rng(seed), pool=members(c.groups), ids=[...(practice||pool)], questions=[];
-  if(c.style!=='Adaptive' || !practice) rng.shuffle(ids);
+  rng.shuffle(ids);
   const size=practice?ids.length:c.count??pool.length;
   for(const id of ids) {
     for(let i=0;i<16;i++) {
