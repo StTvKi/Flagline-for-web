@@ -1,13 +1,23 @@
-# Flagline for web
+# Flagline for Web
 
+A browser version of the original Flagline quiz for macOS. How many of the 299 flags can you recognise from a tiny crop or a single frame?
 
-## Playing
+## Play offline
 
-- Choose **Casual → Classic → Easy → Start quiz**. Tap or click an answer, press 1–6, or use the arrow keys and Enter. Press P to pause or Escape to leave.
-- **Reverse** shows six flags. **Survival** gives one to three lives. **Time Attack** gives 60 or 120 seconds. Use **Adaptive** to focus on flags you find difficult.
-- Generate a code under **Challenge codes**. On every device, including the creator's, select **Use code** to load the same draw. Use FL1 and FL2 with edition `25461E31`.
-- Results support sorting, reviewing guesses and practising selected flags. **Flag library** supports aliases and spelling without accents. Tap a row to see the image, credits, checksum and source.
+Download [index.html](index.html) using GitHub’s **Download raw file** button, then open it in your browser. The file includes the entire game and all 299 flags.
 
-Records, saved setups, preferences and practice history use browser local storage. A different device, browser, site or port has its own data. Local file storage behaviour varies across browsers. Clearing site data deletes the profile. No profile is imported from the desktop app.
+Select **Start quiz** to play. Click or tap an answer, or press **1–6**. Press **P** to pause.
 
-Flash durations use browser animation frames. Physical presentation cannot be verified, so Flash results are unranked. Competitive rounds become unranked after any pause or loss of focus. Adaptive and review rounds are always unranked.
+## Ways to play
+
+- Name the flag in **Classic** or pick the right flag from six in **Reverse**.
+- Race the clock in **Time Attack** or see how long you last in **Survival**.
+- Practise flags you often miss with **Adaptive** or share a challenge code to play the same quiz as a friend.
+
+Your browser saves progress and preferences locally. **Flash** rounds are unranked because browser timing can vary.
+
+## Build from source
+
+Run `python3 build.py` with Python 3.10 or later to rebuild `index.html`. No extra packages are required.
+
+The code is licensed under the [MIT License](LICENSE). See the [flag guide](FLAGS.md) for artwork sources and credits.
