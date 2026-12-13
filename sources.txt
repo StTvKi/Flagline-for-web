@@ -1,0 +1,55 @@
+abkhazia|De facto flag|Flag_of_the_Republic_of_Abkhazia.svg|2.00000|Achim1999|7a
+alaska|State flag|Flag_of_Alaska.svg|1.41600|Benny Benson|e6
+aq|Graham Bartram design • unofficial||0|Flagpedia|
+artsakh|Historical flag • former republic|Flag_of_Artsakh.svg|2.00000|Dylmur and contributors|3d
+ascension|Island flag|Flag_of_Ascension_Island_PD.svg|2.00000|Shervinafshar|d9
+azores|Autonomous region|Flag_of_the_Azores.svg|1.50178|Tonyjeff|6c
+bali|Provincial flag|Flag_of_Bali.svg|1.42857|AnonyLog|a3
+barotse|Historical diagonal design|Flag_of_Barotseland.svg|1.50147|Himasaram|62
+bq|Island flag||0|Flagpedia|
+bougainville|Autonomous region|Flag_of_Bougainville.svg|1.50000|Aliasd|e4
+bat|Territorial flag|Flag_of_the_British_Antarctic_Territory.svg|2.00000|Masur • BY-SA 2.5|fd
+io|Crown and palm design||0|Flagpedia|
+canary|Civil tricolour|Flag_of_the_Canary_Islands.svg|1.50000|Zirland|b0
+ceuta|Autonomous city|Flag_of_Ceuta.svg|1.50000|Ulaidh • BY-SA 4.0|d3
+chechnya|Republic flag|Flag_of_the_Chechen_Republic.svg|1.50000|Lokal Profil|13
+corsica|Moor’s head design|Drapeau_de_la_Corse.svg|1.66667|Louis de Lauban • BY 4.0|81
+crimea|Regional tricolour|Flag_of_Crimea_(Latest_version).svg|2.00000|Патрік Павловський • BY-SA 4.0|23
+dc|Washington, D.C.|Flag_of_Washington,_D.C.svg|2.00000|-xfi-|03
+rapanui|Rapa Nui • Reimiro|Flag_of_Rapa_Nui,_Chile.svg|1.60000|Mario E. Fuente Cid|d8
+flanders|Flanders • red claws and tongue|Flag_of_Flanders.svg|1.50000|Tom Lemmens|2b
+tf|TAAF flag||0|Flagpedia|
+galapagos|Provincial flag|Flag_of_the_Galápagos_Islands.svg|2.00000|Zscout370|6d
+gp|Local black-field design • unofficial||0|Flagpedia|
+hawaii|State flag|Flag_of_Hawaii.svg|2.00000|Dbenbenn|ef
+juan|Municipal flag of the archipelago|Bandera_Juan_Fernández.png|1.50094|Xarucoponce • BY-SA 4.0|7f
+johnston|Unofficial atoll flag|Flag_of_the_Johnston_Atoll.svg|1.66667|USA Gov.|0b
+kaliningrad|Oblast flag|Flag_of_Kaliningrad_Oblast.svg|1.50000|RaviC|e4
+kurdistan|Kurdistan Region • 21 rays|Flag_of_Kurdistan.svg|1.50000|Wikimedia Commons|35
+lapalma|Island flag|Flag_of_La_Palma.svg|1.50000|Porao|7e
+lordhowe|Vaughan design • unofficial|Flag_Lord_Howe_island_unoffical.svg|2.00000|ChaseKiwi • BY-SA 4.0|19
+madeira|Autonomous region|Flag_of_Madeira.svg|1.50000|Brian Boru and Nuno Tavares • BY-SA 1.0|a4
+mallorca|Island flag|Flag_of_Mallorca.svg|1.50000|Himasaram|5c
+yt|Local arms • unofficial||0|Flagpedia|
+melilla|Autonomous city|Flag_of_Melilla.svg|1.50000|SanchoPanzaXXI (coat of arms), Xinese-v, HansenBCN and contributors • BY-SA 3.0|f7
+menorca|Island flag|Bandera_de_Menorca.svg|1.50000|Joan M. Borràs (ebrenc), HansenBCN and contributors • BY-SA 2.5|0e
+ncyprus|De facto flag|Flag_of_the_Turkish_Republic_of_Northern_Cyprus.svg|1.50000|Mike Rohsopht and contributors • BY-SA 4.0|1e
+gb-nir|Ulster Banner • historical and sporting||0|Flagpedia|
+pei|Provincial flag|Flag_of_Prince_Edward_Island.svg|1.45917|E Pluribus Anthony|d7
+quebec|Fleurdelisé|Flag_of_Quebec.svg|1.50000|René Chaloult and Krun|5f
+saba|Island flag|Flag_of_Saba.svg|1.50000|Reference by Mysid at the English Wikipedia, SiBr4 and contributors • BY-SA 3.0|5a
+bl|Local arms • unofficial||0|Flagpedia|
+sh|Island flag||0|Flagpedia|
+sardinia|Regional flag|Flag_of_Sardinia.svg|1.49167|icnussa (original), Xander89 (vectorisation) and contributors • BY-SA 3.0|65
+sicily|Regional flag|Flag_of_Sicily.svg|1.50943|Angelo Romano|7a
+statia|Island flag|Flag_of_Sint_Eustatius.svg|1.50000|Andrwsc and SiBr4 • BY-SA 4.0|08
+somaliland|De facto flag|Flag_of_Somaliland.svg|2.00000|Government of Somaliland|4d
+ossetia|White, red and yellow tricolour|Flag_of_South_Ossetia.svg|2.00000|Wikimedia Commons|12
+sapmi|Sámi flag|Sami_flag.svg|1.34667|Jeltz|1b
+tasmania|State flag|Flag_of_Tasmania.svg|2.00000|State of Tasmania|46
+tibet|Snow Lion flag|Flag_of_Tibet.svg|1.60000|Wikimedia Commons|3c
+transnistria|State variant with canton emblem|Flag_of_Transnistria_(state).svg|2.00000|Wikimedia Commons|bc
+tristan|Island flag|Flag_of_Tristan_da_Cunha.svg|2.00000|XRMap contributors|89
+wake|Unofficial island flag|Flag_of_Wake_Island.svg|1.50000|Denelson83|47
+wallonia|Regional flag|Flag_of_Wallonia.svg|1.50000|Tom Lemmens|42
+westpapua|Morning Star flag|Morning_Star_flag.svg|1.50147|Pumbaa80|ed

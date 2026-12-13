@@ -1,0 +1,159 @@
+// Smoke-test the standalone file in an isolated, headless Chromium profile.
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {spawn}=require('node:child_process'),{pathToFileURL}=require('node:url');
+const assert=require('node:assert/strict');
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),'flagline-check-'));
+const chrome=spawn(process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',[
+  '--headless=new','--disable-background-networking','--no-first-run','--no-default-browser-check',
+  '--remote-debugging-pipe','--user-data-dir='+temp,'about:blank'
+],{stdio:['ignore','ignore','pipe','pipe','pipe']});
+let serial=0,buffer='',sessionId,errors=[];
+const requests=new Map();
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+chrome.stderr.on('data',d=>{if(String(d).includes('FATAL')) console.error(String(d))});
+chrome.stdio[4].setEncoding('utf8').on('data',chunk=>{
+  buffer+=chunk;
+  const messages=buffer.split('\0');
+  buffer=messages.pop();
+  for(const message of messages) {
+    const m=JSON.parse(message);
+    if(m.method==='Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description);
+    if(m.id) {requests.get(m.id)(m);requests.delete(m.id)}
+  }
+});
+function call(method,params={}) {
+  return new Promise((resolve,reject)=>{
+    const id=++serial;
+    requests.set(id,m=>m.error?reject(Error(m.error.message)):resolve(m.result));
+    chrome.stdio[3].write(JSON.stringify({id,sessionId,method,params})+'\0');
+  });
+}
+async function js(expression) {
+  const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+  if(r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description);
+  return r.result.value;
+}
+const click=action=>js(`document.querySelector('[data-action="${action}"]').click()`);
+const key=(key,extra={})=>call('Input.dispatchKeyEvent',{type:'keyDown',key,...extra});
+const size=(width,height,mobile=false)=>call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
+async function shot(name) {
+  if(!process.env.SHOTS) return;
+  const {data}=await call('Page.captureScreenshot',{captureBeyondViewport:true});
+  fs.writeFileSync(path.join(process.env.SHOTS,name+'.png'),Buffer.from(data,'base64'));
+}
+async function wait(selector) {
+  for(let i=0;i<120;i++) {
+    if(await js(`!!document.querySelector('${selector}')`)) return;
+    await pause(60);
+  }
+  throw Error('Timeout waiting for '+selector+' '+errors);
+}
+const bounds=()=>js(`[innerWidth,innerHeight,document.documentElement.scrollWidth,document.documentElement.scrollHeight,...Array.from(document.querySelectorAll('button,.name,.prompt')).filter(b=>b.scrollWidth>b.clientWidth+2||b.scrollHeight>b.clientHeight+2).map(b=>b.innerText)]`);
+async function test() {
+  const {targetId}=await call('Target.createTarget',{url:'about:blank'});
+  sessionId=(await call('Target.attachToTarget',{targetId,flatten:true})).sessionId;
+  await call('Runtime.enable');
+  await call('Page.enable');
+  await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
+  await wait('.setup');
+  const screens=[[1050,730],[800,610],[1440,900],[390,844,true],[320,568,true],[844,390,true]];
+  for(const s of screens) {
+    await size(...s);await pause(80);
+    console.log('Setup',await bounds());
+    await shot('home'+s[0]);
+    assert(await js("document.documentElement.scrollWidth<=innerWidth"));
+    if(!s[2]) assert(await js("document.documentElement.scrollHeight<=innerHeight"));
+    if(s[0]===390 || s[0]===844) {
+      await js("window.scrollTo(0,document.documentElement.scrollHeight)");
+      await shot("controls"+s[0]);
+      await js('window.scrollTo(0,0)');
+    }
+  }
+  await size(390,844,true);
+  await click('library');
+  await js(`const search=document.querySelector('#search'); search.value='Sao Tome';search.dispatchEvent(new Event('input',{bubbles:true}))`);
+  assert.match(await js(`document.querySelector('#flags').innerText`),/São Tomé/);
+  await js(`document.querySelector('.entry').click()`);
+  await shot('inspect');
+  await click('closeInspect');await click('home');
+  await click('options');
+  await js(`document.querySelector('#favorite input').value='My setup';document.querySelector('#favorite').requestSubmit()`);
+  await click('hud:0');await click('use:0');
+  await click('codes');
+  await js(`document.querySelector('#useCode input').value='FL1-25461E31-QBR00-0540Z-XQ5TK-1V58CGG';document.querySelector('#useCode').requestSubmit()`);
+  assert.match(await js('document.body.innerText'),/Challenge ready/);
+  await click('start');await wait('.answer');
+  await shot('phone');
+  await key('1',{autoRepeat:true});
+  assert.match(await js('document.body.innerText'),/Flag 1 of 10/);
+  await key('4');await wait('.answer');
+  assert.match(await js('document.body.innerText'),/Flag 2 of 10/);
+  await js("window.dispatchEvent(new Event('blur'))");
+  assert.equal(await js("document.querySelectorAll('.answer').length"),0);
+  await click('resume');await wait('.answer');
+  await click('confirm');await click('keep');await wait('.answer');
+  for(const s of screens) {
+    await size(...s);await pause(80);
+    console.log('Quiz',await bounds());
+    await shot('play'+s[0]);
+    assert.deepEqual(await bounds(),[s[0],s[1],s[0],s[1]]);
+    await js("document.querySelectorAll('.name').forEach(n=>n.textContent='South Georgia and the South Sandwich Islands');window.dispatchEvent(new Event('resize'))");
+    assert.deepEqual(await bounds(),[s[0],s[1],s[0],s[1]]);
+    if(s[0]===320) await shot('longnames');
+  }
+  await size(390,844,true);
+  for(let i=0;i<9;i++) {await wait('.answer');await key('1')}
+  await wait('.results');
+  assert.match(await js('document.body.innerText'),/Paused · Unranked/);
+  await shot('results');await click('sort:4');await click('missed');
+  await js("document.querySelector('.reviewRow label input').click()");
+  await click('practice:0');await wait('.answer');await key('1');
+  await wait('.results');
+  assert.match(await js('document.body.innerText'),/Practice complete/);
+  await click('home');await click('mode:1');await click('count:10');await click('start');
+  await wait('.reverse');
+  for(const s of screens) {
+    await size(...s);await pause(80);console.log('Reverse',await bounds());await shot('reverse'+s[0]);
+    assert.equal(await js("document.querySelectorAll('.answer canvas').length"),6);
+  }
+  await key('Escape');await click('home');
+  await size(390,844,true);
+  await click('mode:0');await click('style:0');
+  await click('preset:3');await click('start');await wait('.answer');
+  assert.match(await js('document.body.innerText'),/Flag 1 of 299/);
+  await pause(350);
+  await wait('#hidden:not([hidden])');
+  await call('Emulation.setTouchEmulationEnabled',{enabled:true});
+  const {x,y}=await js("const box=document.querySelector('.answer').getBoundingClientRect();({x:box.x+25,y:box.y+25})");
+  await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  await pause(90);
+  assert.match(await js('document.body.innerText'),/Flag 2 of 299/);
+  await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await pause(100);
+  assert.match(await js('document.body.innerText'),/Flag 2 of 299/);
+  await key('Escape');await click('home');
+  await click('preset:0');await click('custom');
+  await js("const num=document.querySelector('#seconds');num.value='1.28';num.dispatchEvent(new Event('change',{bubbles:true}))");
+  assert.equal(await js("document.querySelector('#seconds').value"),'1.28');
+  await click('flash');await pause(700);await shot('flash');await click('flashTime:83');
+  await click('preset:0');await click('group:1');
+  assert(await js("document.querySelector('.start').disabled"));
+  await click('group:1');
+  await click('codes');
+  await js("document.querySelector('#useCode input').value='FL1-25461E31-QBR00-0540Z-XQ5TK-1V58CGG';document.querySelector('#useCode').requestSubmit()");
+  await click('start');await wait('.answer');
+  for(let i=0;i<10;i++){await wait('.answer');await key(i===0?'4':'1')}
+  await wait('.results');
+  assert.match(await js('document.body.innerText'),/New personal best/);
+  await call('Page.reload');await pause(500);await wait('.setup');
+  assert.match(await js("document.querySelector('.difficulty b').textContent"),/pts/);
+  assert.deepEqual(errors,[]);
+  console.log('Browser checks passed.');
+}
+const timer=setTimeout(()=>{console.error('Test timeout',errors);process.exitCode=1;chrome.kill()},100000);
+test().catch(err=>{console.error(err,errors);process.exitCode=1}).finally(()=>{
+  clearTimeout(timer);
+  chrome.kill();
+});
+chrome.on('exit',()=>{fs.rmSync(temp,{recursive:true,force:true,maxRetries:3});clearTimeout(timer)});
+
