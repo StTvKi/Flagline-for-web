@@ -27,11 +27,14 @@ class Round {
   paint(now,stamp) {
     if(this.start===null) {
       this.start=now;
-      this.origin=stamp;
+      this.lastStamp=stamp;
     }
-    if(this.frames) {
-      const intervals=Math.round((stamp-this.origin)*this.hz/1000);
-      this.presented=Math.max(this.presented,intervals);
+    if(this.frames && stamp>this.lastStamp && !this.hidden(now)) {
+      this.lastStamp=stamp;
+      // A delayed callback can be followed almost immediately by the next.
+      // Count at most one interval per update, allowing 1 ms of clock jitter.
+      const remaining=this.frames-this.used;
+      if(this.presented+1<remaining || now-this.start>=remaining*1000/this.hz-1) this.presented++;
     }
   }
   elapsed(now) {return this.spent+(this.start===null?0:Math.max(0,now-this.start))}

@@ -173,6 +173,9 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
 .pauseIcon {width:6.75rem;height:6.75rem;gap:.67rem}
 .pauseIcon i {background:var(--blue);width:.78rem;height:3rem;border-radius:.25rem}
 .play {flex:1;min-height:0;display:flex;flex-direction:column;padding:1.52rem 2.2rem 1.05rem}
+.play.flash {position:relative}
+.play.flash::after {content:"";position:absolute;inset:0;background:var(--paper);will-change:opacity;opacity:0;pointer-events:none}
+.play.flash[inert]::after {opacity:1}
 .status {font-size:1rem;color:var(--soft)}
 .status strong {font-size:1.18rem;color:var(--ink)}
 .status b {font-size:1.12rem}

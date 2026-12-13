@@ -36,7 +36,7 @@ async function start(practice=null) {
   review=null;
   screen('countdown',`<section class="center"><h1>Get ready</h1><div id="counter">3</div>
     <h2>${questions.length} ${questions.length===1?'flag':'flags'} &nbsp;/&nbsp; ${groupLabel(c.groups)} &nbsp;/&nbsp; ${modeLabel(c.mode)} &nbsp;/&nbsp; ${exposure(c.ms)}</h2>
-    <p>Tap an answer or use keys 1–6</p>${round.frames?`<b>≈ ${hz} Hz · ${round.frames} frames · Unranked</b>`:''}</section>`,btn('home','Cancel'),'game');
+    <p>Tap an answer or use keys 1–6</p>${round.frames?`<b>≈ ${hz} Hz · ${round.frames} ${round.frames===1?'frame':'frames'} · Unranked</b>`:''}</section>`,btn('home','Cancel'),'game');
   until=performance.now()+3000;
   frame=requestAnimationFrame(tick);
 }
@@ -100,15 +100,36 @@ function clocks(now) {
     $('#hidden').hidden=false;
   }
 }
-// Arm each question only in the frame containing both the image and the choices.
+function prepareFlash() {
+  // Prepare the canvas, labels and HUD behind a cover. Give the browser a
+  // full frame to finish this work before revealing the question and timing it.
+  const play=$('.play');
+  play.classList.add('flash');
+  play.setAttribute('inert','');
+  page='pending';
+  clocks(performance.now());
+  frame=requestAnimationFrame(()=>{
+    frame=requestAnimationFrame(stamp=>{
+      if(page!=='pending') return;
+      if(document.hidden || !document.hasFocus()) {pause();return}
+      play.removeAttribute('inert');
+      page='playing';
+      tick(stamp);
+    });
+  });
+}
 function tick(stamp) {
   const now=performance.now();
-  if(page==='countdown') {
-    if(now<until) {
-      const text=String(Math.ceil((until-now)/1000));
-      if($('#counter').textContent!==text) $('#counter').textContent=text;
-    } else if(document.hidden || !document.hasFocus()) {pause();return}
-    else renderQuestion();
+  if(page==='countdown' && now<until) {
+    const text=String(Math.ceil((until-now)/1000));
+    if($('#counter').textContent!==text) $('#counter').textContent=text;
+  } else if(page==='countdown' || page==='pending') {
+    if(document.hidden || !document.hasFocus()) {pause();return}
+    renderQuestion();
+    if(round.frames && round.start===null && !round.hidden(now)) {
+      prepareFlash();
+      return;
+    }
   }
   if(page==='playing' || page==='confirm' && !confirmPaused) {
     if(round.expire(now)) {finish();return}
@@ -121,11 +142,7 @@ function queueQuestion() {
   cancelAnimationFrame(frame);
   page='pending';
   main.replaceChildren();
-  frame=requestAnimationFrame(stamp=>{
-    if(document.hidden || !document.hasFocus()) {pause();return}
-    renderQuestion();
-    tick(stamp);
-  });
+  frame=requestAnimationFrame(tick);
 }
 function answer(slot) {
   if(page!=='playing') return;

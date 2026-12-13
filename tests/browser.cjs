@@ -136,6 +136,50 @@ async function test() {
   await js("const num=document.querySelector('#seconds');num.value='1.28';num.dispatchEvent(new Event('change',{bubbles:true}))");
   assert.equal(await js("document.querySelector('#seconds').value"),'1.28');
   await click('flash');await pause(700);await shot('flash');await click('flashTime:83');
+  await click('flash');
+  const fastest=await js("Array.from(document.querySelectorAll('.flashRow:not(:disabled)[data-action]')).at(-1).dataset.action");
+  await click(fastest);
+  // Make drawing each flag take longer than one refresh. Observe the cover,
+  // the exposed canvas and the memory prompt on consecutive browser updates.
+  await js(`window.flashTest=(async()=>{
+    const proto=CanvasRenderingContext2D.prototype, draw=proto.drawImage;
+    proto.drawImage=function(...args) {
+      draw.apply(this,args);
+      const end=performance.now()+25;
+      while(performance.now()<end) {}
+    };
+    const frames=[];
+    let covered=false, visible=0, interrupted=false;
+    try {
+      while(frames.length<10) {
+        await new Promise(requestAnimationFrame);
+        const canvas=document.querySelector('.prompt canvas');
+        if(!canvas) continue;
+        const play=canvas.closest('.play');
+        const cover=getComputedStyle(play,'::after');
+        const masked=cover.content!=='none' && cover.opacity==='1' && play.hasAttribute('inert');
+        if(masked && !interrupted) {
+          interrupted=true;
+          window.dispatchEvent(new Event('blur'));
+          for(let i=0;i<3;i++) await new Promise(requestAnimationFrame);
+          document.querySelector('[data-action="resume"]').click();
+        } else if(masked) covered=true;
+        else if(!canvas.hidden && canvas.clientHeight) visible++;
+        else if(canvas.hidden) {
+          frames.push({covered,visible});
+          covered=false;
+          visible=0;
+          document.querySelector('.answer').click();
+        }
+      }
+      return frames;
+    } finally {proto.drawImage=draw}
+  })();void 0`);
+  await click('start');
+  const flashes=await js('window.flashTest');
+  assert(flashes.every(f=>f.covered && f.visible>=1),JSON.stringify(flashes));
+  await wait('.results');
+  await click('home');
   await click('preset:0');await click('group:1');
   assert(await js("document.querySelector('.start').disabled"));
   await click('group:1');

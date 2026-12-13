@@ -51,15 +51,39 @@ for(const [hz,n] of [[60,5],[120,10],[144,12],[240,20]]) {
   assert.equal(r.frames,n);
   assert(!r.eligible);
   r.paint(10,10);
+  r.paint(10+1000/hz,10+1000/hz);
   r.paint(10+2000/hz,10+2000/hz);
   r.pause(10+2000/hz);
   r.paint(4000,4000);
   assert.equal(r.answer(wrong(r),4001),'retry');
-  r.paint(4000+(n-3)*1000/hz,4000+(n-3)*1000/hz);
+  for(let i=1;i<=n-3;i++) r.paint(4000+i*1000/hz,4000+i*1000/hz);
   assert(!r.hidden(4000+(n-3)*1000/hz));
   r.paint(4000+(n-2)*1000/hz,4000+(n-2)*1000/hz);
   assert(r.hidden(4000+(n-2)*1000/hz));
 }
+for(const [hz,ms] of [[60,17],[120,8],[144,8],[240,4]]) {
+  const r=make({ms},hz);
+  assert.equal(r.frames,1);
+  // The reveal ran late. A new frame timestamp alone must not hide the flag.
+  r.paint(99,100-1000/hz);
+  r.paint(100,100);
+  assert(!r.hidden(100));
+  r.paint(100+1000/hz,100+1000/hz);
+  assert(r.hidden(100+1000/hz));
+  r.pause(200);
+  r.paint(300,300);
+  assert(r.hidden(300));
+  assert.equal(r.answer(right(r),400),'next');
+  r.paint(500,500);
+  assert(!r.hidden(500));
+}
+const delayed=make({ms:33});
+delayed.paint(0,0);
+delayed.paint(50,50);
+delayed.paint(51,50);
+assert(!delayed.hidden(51));
+delayed.paint(67,67);
+assert(delayed.hidden(67));
 const retry=make({view:1,tries:3,ms:1000,count:1});
 assert.equal(retry.answer(right(retry),2),undefined);
 retry.paint(10,10);
