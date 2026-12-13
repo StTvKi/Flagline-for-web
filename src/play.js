@@ -56,7 +56,7 @@ function renderQuestion() {
   const view=reverse?'Reverse':views[c.view];
   const prompt=reverse?`<h1>${catalog[q.id].name}</h1>`:`<canvas aria-label="Flag to identify"></canvas><div id="hidden" hidden><h1>Flag hidden</h1>Choose your answer from memory.</div>`;
   const answers=q.choices.map((id,i)=>btn('answer:'+i,`<span class="key">${i+1}</span>${reverse?'<canvas></canvas>':`<span class="name">${catalog[id].name}</span>`}`,'answer')).join('');
-  screen('playing',`<section class="play ${reverse?'reverse':''}">
+  screen('playing',`<section class="play ${reverse?'reverse':r.frames?'flash':''}">
     ${minimal?'':`<div class="spread status"><strong>Flag ${r.index+1}${timeAttack(c)?'':' of '+r.planned}</strong><b>${r.points} pts</b><span>${view}</span></div>`}
     <div class="progress"><div style="width:${100*(timeAttack(c)?r.total/r.cap:(r.index+1)/r.planned)}%"></div></div>
     <div class="prompt">${prompt}</div><div class="answers">${answers}</div>
@@ -100,7 +100,6 @@ function prepareFlash() {
   // Prepare the canvas, labels and HUD behind a cover. Give the browser a
   // full frame to finish this work before revealing the question and timing it.
   const play=$('.play');
-  play.classList.add('flash');
   play.setAttribute('inert','');
   page='pending';
   clocks(performance.now());

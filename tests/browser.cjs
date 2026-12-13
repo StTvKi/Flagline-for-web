@@ -92,6 +92,7 @@ async function test() {
   assert.equal(await js("document.querySelector('#matches').textContent"),'50 flags');
   // Exercise the offscreen state previews as well as the ones in the viewport.
   await js("Promise.all(Array.from(document.querySelectorAll('#flags img'),img=>{img.loading='eager';return img.decode()})).then(()=>true)");
+  assert.equal(await js("getComputedStyle(document.querySelector('#flags img')).backgroundColor"),'rgba(0, 0, 0, 0)');
   await shot('states');
   await js("document.querySelector('.entry').click()");
   assert.match(await js("document.querySelector('.inspect').innerText"),/Public domain/);
@@ -134,6 +135,7 @@ async function test() {
   for(let i=0;i<9;i++) {await wait('.answer');await key('1')}
   await wait('.results');
   assert.match(await js('document.body.innerText'),/Paused · Unranked/);
+  assert.equal(await js("getComputedStyle(document.querySelector('#review img')).backgroundColor"),'rgba(0, 0, 0, 0)');
   assert(await js("!document.querySelector('#saveScore')"));
   await shot('results');await click('sort:4');await click('missed');
   await js("document.querySelector('.reviewRow label input').click()");
@@ -180,6 +182,7 @@ async function test() {
       while(performance.now()<end) {}
     };
     const frames=[];
+    const grey=getComputedStyle(document.querySelector('.sample')).backgroundColor;
     let covered=false, visible=0, interrupted=false;
     try {
       while(frames.length<10) {
@@ -187,7 +190,10 @@ async function test() {
         const canvas=document.querySelector('.prompt canvas');
         if(!canvas) continue;
         const play=canvas.closest('.play');
-        const cover=getComputedStyle(play,'::after');
+        const prompt=canvas.closest('.prompt');
+        const field=getComputedStyle(prompt),cover=getComputedStyle(prompt,'::after');
+        if(field.backgroundColor!==grey || cover.backgroundColor!==grey)
+          throw Error('The grey field must stay visible before, during and after the flash');
         const masked=cover.content!=='none' && cover.opacity==='1' && play.hasAttribute('inert');
         if(masked && !interrupted) {
           interrupted=true;
@@ -215,7 +221,7 @@ async function test() {
   // No interruption on this one-frame run, so the score must be eligible.
   await click('group:1');await click('group:4');await click('count:10');
   await js("const count=document.querySelector('#count');count.value='1';count.dispatchEvent(new Event('change',{bubbles:true}))");
-  await click('start');await wait('#hidden:not([hidden])');await key('1');
+  await click('start');await wait('#hidden:not([hidden])');await shot('afterFlash');await key('1');
   await wait('.results');
   assert(await js("!!document.querySelector('#saveScore')"));
   await js("document.querySelector('.reviewRow button').click()");

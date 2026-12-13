@@ -136,7 +136,7 @@ nav button {min-height:2.6rem;padding-inline:1.45rem}
 .list>*+* {border-top:1px solid var(--line)}
 .list button:focus-visible {outline-offset:-3px}
 .list .entry {width:100%;display:grid;grid-template-columns:6rem 1fr 40%;gap:1.2rem;min-height:4.8rem;text-align:left}
-.entry img,.columns img,.mini {background:var(--neutral);border-radius:.2rem;padding:.2rem}
+.entry img,.columns img,.mini {filter:drop-shadow(0 0 .8px #23313d80)}
 .entry img {width:100%;height:3.6rem;object-fit:contain}
 .entry small {text-align:right}
 .entry strong {font-size:1.1rem}
@@ -181,27 +181,32 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
 .pauseIcon {width:6.75rem;height:6.75rem;gap:.67rem}
 .pauseIcon i {background:var(--blue);width:.78rem;height:3rem;border-radius:.25rem}
 .play {flex:1;min-height:0;display:flex;flex-direction:column;padding:1.52rem 2.2rem 1.05rem}
-.play.flash {position:relative}
-.play.flash::after {content:"";position:absolute;inset:0;background:var(--paper);will-change:opacity;opacity:0;pointer-events:none}
-.play.flash[inert]::after {opacity:1}
+/* Keep the grey field steady while the flag is prepared and flashed. */
+.flash .prompt {position:relative}
+.flash .prompt::after {content:"";position:absolute;inset:0;background:inherit;border-radius:inherit;will-change:opacity;opacity:0;pointer-events:none}
+.flash[inert] .prompt::after {opacity:1}
+.flash[inert] > :not(.prompt) {opacity:0}
 .status {font-size:1rem;color:var(--soft)}
 .status strong {font-size:1.18rem;color:var(--ink)}
 .status b {font-size:1.12rem}
 .progress {background:var(--line);height:.38rem;flex-shrink:0;border-radius:.2rem;margin-top:1rem}
 .progress div {background:var(--blue);height:100%;border-radius:inherit}
-.prompt {flex:1;min-height:0;margin:1.55rem auto 1.88rem;display:grid;place-items:center;width:min(100%,41.5rem);text-align:center;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.prompt {flex:1;min-height:0;margin:.8rem auto 1rem;display:grid;place-items:center;width:100%;text-align:center;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
 .play:not(.reverse) .prompt,.reverse .answer {background:var(--neutral);border-radius:.75rem}
-.play:not(.reverse) .prompt {padding:clamp(.6rem,2vmin,1.25rem)}
-.play:not(.reverse) .prompt:has(#hidden:not([hidden])) {background:var(--tint)}
+.play:not(.reverse) .prompt {padding:clamp(1rem,4vmin,2.125rem) clamp(1.25rem,6vmin,3rem)}
+.prompt canvas {max-width:39rem}
 .reverse .answer {border:2px solid transparent}
 .reverse .answer:hover,.reverse .answer:focus-visible {border-color:var(--blue);box-shadow:inset 0 0 0 2px white}
 .prompt canvas,.answer canvas {width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
+#hidden {color:#111}
 #hidden h1 {margin-bottom:1rem}
+.flash #hidden {align-self:end;font-size:.9rem}
+.flash #hidden h1 {font-size:1.1rem;margin-bottom:.25rem}
 .answers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:.75rem 1rem;height:12.75rem}
 .answer {min-height:0;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);text-align:left;border-radius:.75rem;gap:.9rem;padding:.15rem 1rem;font-size:1.16rem;touch-action:manipulation}
 .key {width:1.75rem;height:1.75rem;font-size:.95rem;display:grid;place-items:center;background:var(--paper);color:var(--soft);font-weight:700;border-radius:.42rem}
 .keys {text-align:center;margin-top:1rem}
-.reverse .prompt {margin:.8rem auto;width:100%}
+.reverse .prompt {margin:.8rem auto}
 .reverse .answers {height:23.5rem;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.94rem}
 .reverse .answer {padding:1rem}
 .results {gap:.68rem;padding-top:1.12rem}
@@ -311,7 +316,7 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   .game nav button {min-height:2.5rem}
   .answer {padding:.25rem .6rem;gap:.6rem;font-size:1rem}
   .answers {gap:.55rem;height:clamp(11rem,35dvh,16rem)}
-  .prompt {margin:1rem auto}
+  .prompt {margin:.65rem auto}
   .reverse .answers {height:65%;gap:.55rem}
   .reverse .answer {padding:.5rem}
   .keys {font-size:.76rem;margin-top:.75rem}
@@ -450,7 +455,7 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   .reverse .answers {height:72%}
 }
 @media(max-height:540px) and (min-width:510px) {
-  .play:not(.reverse) {display:grid;grid-template-columns:38% 1fr;grid-template-rows:auto auto minmax(0,1fr);column-gap:.75rem}
+  .play:not(.reverse) {display:grid;grid-template-columns:42% 1fr;grid-template-rows:auto auto minmax(0,1fr);column-gap:.75rem}
   .play:not(.reverse) .status,.play:not(.reverse) .progress {grid-column:span 2}
   .play:not(.reverse) .prompt,.play:not(.reverse) .answers {grid-row:3;height:auto;margin:.55rem 0 .1rem}
   .reverse .answers {grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
@@ -1201,7 +1206,7 @@ function renderQuestion() {
   const view=reverse?'Reverse':views[c.view];
   const prompt=reverse?`<h1>${catalog[q.id].name}</h1>`:`<canvas aria-label="Flag to identify"></canvas><div id="hidden" hidden><h1>Flag hidden</h1>Choose your answer from memory.</div>`;
   const answers=q.choices.map((id,i)=>btn('answer:'+i,`<span class="key">${i+1}</span>${reverse?'<canvas></canvas>':`<span class="name">${catalog[id].name}</span>`}`,'answer')).join('');
-  screen('playing',`<section class="play ${reverse?'reverse':''}">
+  screen('playing',`<section class="play ${reverse?'reverse':r.frames?'flash':''}">
     ${minimal?'':`<div class="spread status"><strong>Flag ${r.index+1}${timeAttack(c)?'':' of '+r.planned}</strong><b>${r.points} pts</b><span>${view}</span></div>`}
     <div class="progress"><div style="width:${100*(timeAttack(c)?r.total/r.cap:(r.index+1)/r.planned)}%"></div></div>
     <div class="prompt">${prompt}</div><div class="answers">${answers}</div>
@@ -1245,7 +1250,6 @@ function prepareFlash() {
   // Prepare the canvas, labels and HUD behind a cover. Give the browser a
   // full frame to finish this work before revealing the question and timing it.
   const play=$('.play');
-  play.classList.add('flash');
   play.setAttribute('inert','');
   page='pending';
   clocks(performance.now());
