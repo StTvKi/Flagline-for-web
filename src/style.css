@@ -9,7 +9,7 @@
 [hidden] {display:none!important}
 body,h1,h2,h3,p,ol {margin:0}
 body {min-height:100vh;min-height:100dvh;display:grid;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-button,input {font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:.6rem;min-width:0;min-height:2.4rem}
+button,input,select {font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:.6rem;min-width:0;min-height:2.4rem}
 button,summary {touch-action:manipulation;cursor:pointer;font-weight:600;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 button {display:inline-flex;align-items:center;justify-content:center;gap:.52rem;padding:.3rem .75rem;line-height:1.2;flex-shrink:0}
 input {padding:.55rem .8rem}
@@ -47,8 +47,8 @@ header {height:5.1rem;border-bottom:1px solid var(--line)}
 .brand svg {width:2.31rem;height:1.88rem}
 nav {gap:1rem;font-size:.96rem}
 nav button {min-height:2.6rem;padding-inline:1.45rem}
-.home nav {font-size:.92rem}
-.home nav button:not(.plain) {min-width:11.9rem}
+.home nav {font-size:.88rem;gap:.65rem}
+.home nav button:not(.plain) {padding-inline:.8rem}
 .icon {width:1.22rem;height:1.22rem;flex-shrink:0}
 .equal>* {flex:1;padding-inline:.14rem}
 .wrap {flex-wrap:wrap}
@@ -215,6 +215,37 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
 .practice {display:grid;grid-template-columns:1fr 1.05fr 1fr 1.1fr 1.45fr;gap:.55rem}
 .practice button:not(.primary) {font-size:.9rem;padding:.3rem}
 
+#saveScore label,.savedScore {display:flex;align-items:center;gap:.5rem;font-weight:700;color:var(--blue)}
+#saveScore label {margin-right:.5rem}
+#saveScore button {min-width:9rem;font-size:1rem}
+.savedScore {overflow-wrap:anywhere;padding:.45rem 0}
+.leaderboard {gap:1rem}
+.emptyScores {text-align:center;background:white;padding:3rem 1rem;border:1px solid var(--line);border-radius:.9rem}
+.emptyScores .icon {color:var(--blue);height:3rem;width:3rem;margin:0 auto 1rem}
+.emptyScores p {margin:.6rem 0 1.4rem}
+.boardPicker summary,.boardPicker .boardOption {display:flex;align-items:center;text-align:left;gap:.5rem;width:100%;padding:.85rem 1rem}
+.boardPicker summary {background:var(--tint);border-radius:.8rem;color:var(--ink)}
+.boardPicker summary::-webkit-details-marker {display:none}
+.boardPicker summary:after {content:"";width:.5rem;height:.5rem;border:solid var(--blue);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 .2rem .2rem 0}
+.boardPicker[open] summary:after {transform:rotate(225deg);margin-top:.4rem}
+.boardPicker span {flex:1}
+.boardPicker b {font-size:.9rem}
+.boardPicker small,.scoreRow small:not(.narrow) {display:block;margin-top:.25rem;font-weight:500}
+.boardPicker .boardOption {border-radius:0;border-width:0 0 1px;line-height:1.3}
+.boardPicker .list,#boardSearch {margin-top:.5rem;width:100%}
+.leaderboard label {font-size:.9rem;color:var(--soft)}
+#scoreOrder {color:var(--ink);padding:.35rem .7rem;margin-left:.35rem}
+#scoreList {max-height:26rem}
+.scoreGrid {display:grid;grid-template-columns:3rem minmax(0,1fr) 6.2rem 8.7rem 6.4rem 7.3rem 4rem 2.5rem;align-items:center;gap:.4rem;padding:.85rem .65rem;text-align:center}
+.scoreHead {position:sticky;top:0;background:var(--paper);font-weight:700;padding-block:.65rem}
+.scoreGrid>:nth-child(2) {text-align:left;overflow-wrap:anywhere}
+.scoreRow {font-size:.95rem}
+.scoreRow .rank {display:grid;place-items:center;justify-self:center;min-width:2rem;height:2rem;padding:0 .35rem;border-radius:1rem;background:var(--paper);color:var(--soft)}
+.scoreRow .winner {background:var(--blue);color:white}
+.scoreRow>div:nth-child(3) strong {color:var(--blue);font-size:1.1rem}
+.scoreRow .player strong {font-size:1.05rem}
+.scoreRow button {font-size:1.3rem;color:var(--soft)}
+.scoreRow.myScore {background:var(--tint);scroll-margin-top:3rem}
 
 @media(max-width:779px),(max-height:585px) {
   :root {font-size:16px}
@@ -225,8 +256,9 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   nav {font-size:.89rem;gap:.5rem;flex-wrap:wrap;justify-content:end}
   nav button {padding-inline:.8rem}
   .home {max-width:32rem}
-  .home header {display:block}
-  .home nav {display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin-top:.6rem}
+  .home header {display:block;position:relative}
+  .home nav {display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin-top:.9rem}
+  .home [data-action=scores] {position:absolute;top:.5rem;right:0}
   .home nav button:not(.plain) {min-width:0;padding-inline:0}
   .home nav .plain {min-height:2.1rem}
   .setup {display:block}
@@ -251,6 +283,9 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   form h2 {width:100%}
   .library input {width:100%}
   .stats {grid-template-columns:repeat(3,1fr)}
+  .scoreGrid {grid-template-columns:2.35rem minmax(0,1fr) 5rem 6.8rem 5.4rem 6rem 3rem 2.1rem;gap:.15rem;padding-inline:.35rem}
+  .scoreRow,.scoreRow .player strong {font-size:.82rem}
+  .scoreGrid small {font-size:.75rem}
   .practice {grid-template-columns:1fr 1fr}
   .practice .primary {grid-column:1/-1}
   .columns {grid-template-columns:6% 32% 30% 15% 17%}
@@ -273,7 +308,7 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   .panel {padding-inline:0}
   .brand {font-size:1.35rem}
   .launch {width:min(92vw,32rem)}
-  .home .brand {justify-content:center;font-size:1.55rem}
+  .home .brand {font-size:1.55rem}
   .setup .spread small {font-size:.8rem}
   .setup .modes,.setup .equal {gap:.35rem}
   .setup .modes button {font-size:clamp(.72rem,3.35vw,.9rem)}
@@ -344,6 +379,24 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   .stats strong {font-size:clamp(.83rem,3.6vw,1.1rem)}
   .summary {line-height:1.5}
   .results {gap:.72rem}
+  #saveScore {display:grid;grid-template-columns:1fr auto;gap:.4rem}
+  #saveScore label {grid-column:1/-1;font-size:.91rem}
+  #saveScore button {min-width:0;font-size:.92rem}
+  .boardPicker summary,.boardPicker .boardOption {padding:.8rem;font-size:.91rem;flex-wrap:wrap}
+  .boardPicker summary span {flex-basis:100%}
+  .boardPicker small {font-size:.81rem}
+  .boardPicker summary:after {margin-left:auto}
+  #scoreList {max-height:none}
+  .scoreHead {display:none}
+  .scoreRow {grid-template-columns:repeat(6,minmax(0,1fr));padding:.7rem .65rem;gap:.6rem .25rem;text-align:left}
+  .scoreRow:nth-child(2) {border:0}
+  .scoreRow .rank {justify-self:start}
+  .scoreRow .player {grid-column:2/6}
+  .scoreRow .player strong {font-size:1rem}
+  .scoreRow>div:not(.player) {grid-column:span 2}
+  .scoreRow>div:nth-child(3) strong {font-size:1rem}
+  .scoreRow small {display:block;margin:0 0 .16rem}
+  .scoreRow button {grid-row:1;grid-column:6;justify-self:end;width:2.5rem}
   .sort {display:flex;flex-wrap:wrap;gap:.2rem .6rem;margin-left:0;padding:0}
   .sort button {font-size:.78rem}
   .reviewRow .columns {display:grid;grid-template-columns:1.7rem 1fr auto;gap:.36rem .2rem;padding:.65rem .3rem;font-size:.82rem}
@@ -352,8 +405,8 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
   .columns span:nth-of-type(1) {grid-column:2;grid-row:2}
   .columns span:nth-of-type(n+2) {grid-column:3;text-align:right}
   .reviewRow label {width:2.15rem}
-  nav:has([data-action=copyCode]) {flex-direction:column;gap:.28rem}
-  nav:has([data-action=copyCode]) button {width:100%;font-size:.78rem;min-height:2.2rem}
+  header:has(+.results) nav {flex-direction:column;gap:.28rem}
+  header:has(+.results) nav button {width:100%;font-size:.78rem;min-height:2.2rem}
 }
 @media(max-width:365px) {
   .setup .spread small {font-size:.72rem}
@@ -416,7 +469,8 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.88rem}
 @media(max-height:540px) and (min-width:660px) {
   .home {max-width:45rem}
   .home header {display:flex;flex-wrap:wrap}
-  .home nav {display:flex;flex-wrap:wrap;margin:0;font-size:.8rem}
+  .home nav {display:flex;flex-wrap:wrap;margin:0;font-size:.8rem;gap:.25rem}
+  .home [data-action=scores] {position:static}
   .home nav button:not(.plain) {padding:.35rem}
   .home .brand {font-size:1.25rem}
   .setup {display:grid;grid-template-columns:40% minmax(0,1fr);gap:1.3rem}

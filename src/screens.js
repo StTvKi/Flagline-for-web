@@ -97,7 +97,7 @@ function help(tab=0) {
       ['Attempts and guesses','Allowing one, two or three attempts sets the maximum to 100%, 90% or 80%. A correct guess retains 100%, 55% or 30% respectively. A miss earns zero.'],
       ['Speed and memory','Full credit lasts one second. Up to 25% then fades with time. Short displays add up to 40%. Loading, countdown and pauses are excluded.'],
       ['Reading results','Points are rounded per flag. Streaks count consecutive first-try hits. Accuracy and first attempts use the flags you actually saw.'],
-      ['Personal bests','Each setup and play style has its own record in this browser. Adaptive, review and Flash rounds are unranked. Browser frame timing is an estimate.']
+      ['High scores','After a ranked quiz, enter a name and select Save score. Open High scores and select Setups to compare players with the same settings. Each setup also keeps an automatic personal best in this browser. Practice, Adaptive, Flash and paused Competitive rounds are unranked.']
     ]
   ];
   screen('help',`<section class="panel"><div class="spread wrap"><h1>How to play</h1>${choices('help',['Getting started','Scoring &amp; records'],tab,'solid')}</div>

@@ -6,6 +6,7 @@ const setCustom=ms=>{
   update({ms:customMs});
 };
 const actions={
+  scores:openScores,board:showBoard,results,removeScore,
   home,options,library,help,codes:()=>{if(challenge) codeText=encode(setup,challenge.seed);codes()},
   spot:i=>{spot=(spot+i+catalog.length)%catalog.length;$('#poster').innerHTML=poster();$('.circle'+(i<0?'.prev':':last-child')).focus({preventScroll:true})},
   style:i=>update({style:styles[i]}),
@@ -47,7 +48,9 @@ const actions={
 main.addEventListener('submit',e=>{
   e.preventDefault();
   const value=e.target.querySelector('input').value.trim();
-  if(e.target.id==='favorite') {
+  if(e.target.id==='saveScore') {
+    saveScore(value);
+  } else if(e.target.id==='favorite') {
     if(!setup.groups || !value || profile.favorites.some(f=>f.name===value)) {
       warn('Choose a category and enter a unique name.');
       return;
@@ -69,6 +72,12 @@ main.addEventListener('submit',e=>{
 main.addEventListener('input',e=>{
   const el=e.target;
   if(el.id==='search') {query=el.value;search()}
+  if(el.id==='player') review.player=el.value;
+  if(el.id==='boardSearch') {
+    const term=fold(el.value);
+    for(const b of main.querySelectorAll('.boardOption')) b.hidden=!fold(b.textContent).includes(term);
+    $('#noBoards').hidden=!!main.querySelector('.boardOption:not([hidden])');
+  }
   if(el.closest('#useCode')) codeText=el.value;
   if(el.dataset.select) {
     const id=Number(el.dataset.select);
@@ -82,6 +91,7 @@ main.addEventListener('input',e=>{
 let editPending=false;
 main.addEventListener('change',e=>{
   const el=e.target;
+  if(el.id==='scoreOrder') renderScores();
   if(!['count','seconds'].includes(el.id)) return;
   const value=el.valueAsNumber;
   if(Number.isFinite(value)) {
@@ -116,7 +126,7 @@ $('#notice').onclick=()=>$('#notice').hidden=true;
 window.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.isComposing) return;
   const key=e.key, el=document.activeElement;
-  if(el.matches('input:not([type=checkbox]),textarea')) {
+  if(el.matches('input:not([type=checkbox]),textarea,select')) {
     if(key==='Escape' || key==='Enter' && el.type==='number') {e.preventDefault();el.blur()}
     return;
   }
@@ -129,6 +139,8 @@ window.addEventListener('keydown',e=>{
     if(page==='confirm') keep();
     else if(page==='playing'||page==='paused') confirmEnd();
     else if(page==='inspect') closeInspect();
+    else if(page==='scores' && $('.boardPicker[open]')) $('.boardPicker').open=false;
+    else if(page==='scores' && review) results();
     else if(page!=='pending') home();
   } else if(key.toLowerCase()==='p' && ['paused','playing'].includes(page)) {
     e.preventDefault();

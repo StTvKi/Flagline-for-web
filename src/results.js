@@ -14,7 +14,8 @@ function finish() {
   const saved=saveProfile(next);
   if(saved) {profile=next;setup=profile.setup}
   else profile.history=next.history;
-  review={sort:0,desc:false,missed:false,selected:new Set(),previous,score,best:best&&saved};
+  review={sort:0,desc:false,missed:false,selected:new Set(),previous,score,best:best&&saved,
+    finished:Date.now(),player:'',savedId:null};
   results();
 }
 function practiceGroups() {
@@ -32,7 +33,7 @@ function results() {
   const delta=previous?` · ${signed(pct(score)-pct(previous),2)} pp · ${signed((score.time-previous.time)/1000,3)} s vs best`:'';
   const first=qs.filter(q=>q.picks[0]===q.id).length,times=byTime(qs);
   const median=(times[Math.floor(n/2)].time+times[Math.floor((n-1)/2)].time)/2;
-  const stats=[['Performance',pct(score).toFixed(2)+'%'],['Points',r.points+' / '+r.limit],['Correct',r.correct+' / '+n],
+  const stats=[['Performance',pct(score).toFixed(2)+'%'],['Points',r.points+' / '+r.limit],['Correct',r.correct+' / '+r.planned],
     ['First attempt',(100*first/n).toFixed(1)+'%'],['Total time',seconds(r.total)],['Per flag',seconds(r.total/n)]];
   const cols=['No.','Flag name','<span class="wide">Incorrect guesses</span><span class="narrow">Errors</span>','Points','<span class="wide">Response time</span><span class="narrow">Time</span>'];
   const groups=practiceGroups();
@@ -40,6 +41,7 @@ function results() {
   screen('results',`<section class="panel results">
     <div class="spread wrap"><h1>${title}</h1><b class="${!r.eligible&&!r.practice?'bad':''}">${status}${delta}</b></div>
     <div class="stats">${stats.map(([k,v])=>`<div><small>${k}</small><strong>${v}</strong></div>`).join('')}</div>
+    ${scoreForm()}
     <div class="spread summary"><div>Median ${seconds(median)} &nbsp; Fastest ${seconds(times[0].time)} &nbsp; Slowest ${seconds(times[n-1].time)} &nbsp; Longest streak ${r.longest} &nbsp; Wrong guesses ${qs.reduce((a,q)=>a+mistakes(q),0)}</div>
     ${btn('missed',missed?'Show all':'Missed only','',missed)}</div>
     <small>${description(c)} · ${n} of ${r.planned} flags seen · ${(r.correct/n*100).toFixed(1)}% accuracy</small>
@@ -47,7 +49,7 @@ function results() {
     <div class="list" id="review">${reviewRows()}</div>
     <small>Practice · Select flags with the checkboxes or choose a group</small>
     <div class="practice">${actions.map((label,i)=>btn('practice:'+i,label,'',null,!groups[i].length)).join('')}${btn('start','Play again','primary')}</div>
-    </section>`,(r.code?btn('copyCode','Copy challenge code'):'')+back());
+    </section>`,scoresButton()+(r.code?btn('copyCode','Copy challenge code'):'')+back());
 }
 function reviewRows() {
   const {sort,desc,missed,selected}=review;

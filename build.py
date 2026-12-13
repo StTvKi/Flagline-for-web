@@ -42,7 +42,7 @@ with zipfile.ZipFile(root / 'assets/flagpedia.zip') as archive:
         f.update(previews[code], image=encode(data))
 
 notices = read(root / 'LICENSE') + '\nSelected variants' + read(root / 'FLAGS.md').split('## Selected variants')[1]
-scripts = ['game', 'round', 'app', 'screens', 'play', 'results', 'events']
+scripts = ['game', 'round', 'app', 'screens', 'play', 'results', 'scores', 'events']
 code = '\n'.join(read(src / (name + '.js')) for name in scripts)
 if '</script' in code.lower():
     raise ValueError('Unescaped script end tag')

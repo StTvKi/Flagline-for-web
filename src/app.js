@@ -34,6 +34,7 @@ syncCustom();
 const logo=`<div class="brand"><svg width="37" height="30" viewBox="0 0 37 30" aria-hidden="true"><path fill="#284de4" d="M8 0H37L31 8H6ZM5 11H30L35 19H3Z"/><path fill="#fc5e3c" d="M2 22H11L9 29H0Z"/></svg>Flagline</div>`;
 const icon=(name)=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${
   {library:'<path d="M2 2h8v8H2zM14 2h8v8h-8zM2 14h8v8H2zM14 14h8v8h-8z"/>',
+  trophy:'<path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5m-5 3v6m-5 0h10"/>',
   help:'<circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 2v2"/>',
   0:'<path d="M4 2v21M4 3h17l-5 6 5 6H4" fill="currentColor"/>',
   1:'<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',
@@ -72,13 +73,16 @@ function poster() {
   <div class="explore"><div><small>FLAG EXPLORER</small><strong class="${catalog[spot].name.length>21?'long':''}">${catalog[spot].name}</strong></div>
   ${btn('spot:-1',icon('arrow'),'circle prev',null,false,'aria-label="Previous flag"')}${btn('spot:1',icon('arrow'),'circle',null,false,'aria-label="Next flag"')}</div>`;
 }
+function levelFor(setup) {
+  return levels[presets.findIndex(p=>Object.keys(p).every(k=>setup[k]===p[k]) &&
+    (setup.mode!==1 || (!setup.ms && !setup.view && setup.tries===1)) && (setup.mode<2||setup.mode>4||setup.tries===1))]||'Custom';
+}
 function forecast() {
   const c=effective(setup), pool=members(c.groups), n=pool.length, count=Math.min(n,c.count??n);
   const values=pool.map(i=>limit(catalog[i],c)).sort((a,b)=>a-b);
   const sum=a=>a.reduce((x,y)=>x+y,0);
   const low=sum(values.slice(0,count)), high=sum(values.slice(n-count));
-  const level=levels[presets.findIndex(p=>Object.keys(p).every(k=>setup[k]===p[k]) &&
-    (c.mode!==1 || (!setup.ms && !setup.view && setup.tries===1)) && (c.mode<2||c.mode>4||setup.tries===1))]||'Custom';
+  const level=levelFor(setup);
   const best=profile.records[keyFor(c)];
   const record=c.style==='Adaptive'?['Unranked training','Based on your history']:
     flash(c.ms)?['Unranked Flash',exposure(c.ms)+' · Browser timing']:
@@ -93,7 +97,7 @@ function home() {
   const s=setup, c=effective(s), m=s.mode;
   const {n,count,level,record,possible}=forecast();
   const navigation=btn('options','Favourites &amp; display')+btn('codes','Challenge codes')+
-    btn('library',icon('library')+'Flag library','plain')+btn('help',icon('help')+'How to play','plain');
+    scoresButton()+btn('library',icon('library')+'Flag library','plain')+btn('help',icon('help')+'How to play','plain');
   const hint=challenge?['Challenge ready','Fixed draw · A pause makes this round unranked.']:
     [['Casual · Free pauses','Pick a difficulty, then press Start quiz. Pause any time.'],
     ['Competitive · Random draw','Share a code for the same quiz. Pausing rules out a record.'],

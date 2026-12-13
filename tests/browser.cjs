@@ -70,6 +70,9 @@ async function test() {
     }
   }
   await size(390,844,true);
+  await click('scores');
+  await wait('.emptyScores');
+  await click('home');
   await click('library');
   await js(`const search=document.querySelector('#search'); search.value='Sao Tome';search.dispatchEvent(new Event('input',{bubbles:true}))`);
   assert.match(await js(`document.querySelector('#flags').innerText`),/São Tomé/);
@@ -105,11 +108,13 @@ async function test() {
   for(let i=0;i<9;i++) {await wait('.answer');await key('1')}
   await wait('.results');
   assert.match(await js('document.body.innerText'),/Paused · Unranked/);
+  assert(await js("!document.querySelector('#saveScore')"));
   await shot('results');await click('sort:4');await click('missed');
   await js("document.querySelector('.reviewRow label input').click()");
   await click('practice:0');await wait('.answer');await key('1');
   await wait('.results');
   assert.match(await js('document.body.innerText'),/Practice complete/);
+  assert(await js("!document.querySelector('#saveScore')"));
   await click('home');await click('mode:1');await click('count:10');await click('start');
   await wait('.reverse');
   for(const s of screens) {
@@ -179,6 +184,7 @@ async function test() {
   const flashes=await js('window.flashTest');
   assert(flashes.every(f=>f.covered && f.visible>=1),JSON.stringify(flashes));
   await wait('.results');
+  assert(await js("!document.querySelector('#saveScore')"));
   await click('home');
   await click('preset:0');await click('group:1');
   assert(await js("document.querySelector('.start').disabled"));
@@ -189,8 +195,64 @@ async function test() {
   for(let i=0;i<10;i++){await wait('.answer');await key(i===0?'4':'1')}
   await wait('.results');
   assert.match(await js('document.body.innerText'),/New personal best/);
+  await shot('saveScore');
+  const player='Åse <img> & "Ola"';
+  await js(`const player=document.querySelector('#player');player.value=${JSON.stringify(player)};
+    player.dispatchEvent(new Event('input',{bubbles:true}))`);
+  await click('sort:4');
+  await click('scores');await click('results');
+  assert.equal(await js("document.querySelector('#player').value"),player);
+  await js(`const setItem=Storage.prototype.setItem;
+    Storage.prototype.setItem=()=>{throw Error('Storage full')};
+    document.querySelector('#saveScore').requestSubmit();
+    Storage.prototype.setItem=setItem`);
+  assert.match(await js("document.querySelector('#notice').innerText"),/Could not save high scores/);
+  await js("document.querySelector('#notice').click();document.querySelector('#saveScore').requestSubmit()");
+  await wait('.myScore');
+  assert.equal(await js("document.querySelector('.player strong').textContent"),player);
+  assert.equal(await js("document.querySelectorAll('.player img').length"),0);
+  assert.match(await js("document.querySelector('.myScore').innerText"),/1 \/ 10\b/);
+  await click('results');
+  assert(await js("!!document.querySelector('.savedScore') && !document.querySelector('#saveScore')"));
   await call('Page.reload');await pause(500);await wait('.setup');
   assert.match(await js("document.querySelector('.difficulty b').textContent"),/pts/);
+  await click('scores');
+  assert.equal(await js("document.querySelector('.player strong').textContent"),player);
+  await click('home');
+  // Add a faster tie, a higher percentage and a different setup to the isolated profile.
+  await js(`const storageKey=Object.keys(localStorage).find(k=>k.startsWith('flagline.scores.'));
+    const [saved]=JSON.parse(localStorage.getItem(storageKey));
+    localStorage.setItem(storageKey,JSON.stringify([saved,
+      {...saved,id:'a',name:'Ada',time:saved.time/2},
+      {...saved,id:'b',name:'Bo',points:900,correct:9,streak:6,time:saved.time+1},
+      {...saved,id:'c',name:'Cam',setup:{...saved.setup,groups:11,mode:2},seen:2},
+      ...[250,1000,1280,2000].map(ms=>({...saved,id:String(ms),setup:{...saved.setup,ms}}))
+    ]))`);
+  await click('scores');
+  const names=()=>js("Array.from(document.querySelectorAll('.player strong'),el=>el.textContent)");
+  assert.deepEqual(await names(),['Bo','Ada',player]);
+  for(const s of screens) {
+    await size(...s);await pause(80);
+    await shot('scores'+s[0]);
+    assert(await js("document.documentElement.scrollWidth<=innerWidth && document.querySelector('#scoreList').scrollWidth<=document.querySelector('#scoreList').clientWidth"));
+  }
+  await js("const order=document.querySelector('#scoreOrder');order.selectedIndex=3;order.dispatchEvent(new Event('change',{bubbles:true}))");
+  assert.deepEqual(await names(),['Ada',player,'Bo']);
+  await js("document.querySelector('.boardPicker summary').click()");
+  await js("const findBoard=document.querySelector('#boardSearch');findBoard.value='survival';findBoard.dispatchEvent(new Event('input',{bubbles:true}))");
+  assert.equal(await js("document.querySelectorAll('.boardOption:not([hidden])').length"),1);
+  await click('board:1');
+  assert.deepEqual(await names(),['Cam']);
+  assert.match(await js("document.querySelector('summary').textContent"),/Sovereign states, Territories, Islands/);
+  assert.match(await js("document.querySelector('.scoreRow').innerText"),/2 seen/);
+  await js("window.confirm=()=>true");
+  await click('removeScore:0');
+  assert.deepEqual(await names(),['Bo','Ada',player]);
+  await click('home');
+  await js("localStorage.setItem(storageKey,'broken')");
+  await click('scores');
+  assert.equal(await js("localStorage.getItem(storageKey)"),'broken');
+  assert.match(await js("document.querySelector('#notice').innerText"),/Could not read high scores/);
   assert.deepEqual(errors,[]);
   console.log('Browser checks passed.');
 }
